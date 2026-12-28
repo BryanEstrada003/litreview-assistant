@@ -14,6 +14,13 @@ litreview --diagnostico      # comprueba Ollama y cada fuente
 ```
 
 Las claves de Scopus, OpenAlex y Semantic Scholar van en `~/.config/litreview/.env`.
+El programa crea ese archivo la primera vez que se ejecuta. También puedes partir de [`.env.example`](.env.example), que indica dónde pedir cada clave:
+
+```bash
+mkdir -p ~/.config/litreview
+cp -n .env.example ~/.config/litreview/.env   # -n no reemplaza el que ya tengas
+chmod 600 ~/.config/litreview/.env
+```
 
 ### Skill
 
