@@ -1,4 +1,4 @@
-"""Draw the six UML diagrams of litreview as PNG, next to this file."""
+"""Draw the seven diagrams of litreview as PNG, next to this file."""
 
 import sys
 from pathlib import Path
@@ -57,7 +57,7 @@ def use_cases_window():
                "El usuario controla cada opción desde la ventana")
     c.frame(230, 90, 930, 900, "Revisión literaria (ventana)", "programa", fill="#FBFDFB")
     rows = [160, 255, 350, 445, 540, 635, 730, 825, 920]
-    mine = ["Escribir el tema * y elegir las fuentes *", "Elegir modo: parcial o completa",
+    mine = ["Escribir el tema * y elegir las fuentes *", "Elegir modo: parcial, completa o sistemática",
             "Definir palabras clave y filtros", "Agregar documentos propios", "Iniciar la revisión",
             "Revisar la lista antes de leer", "Detener y continuar después",
             "Consultar la tabla y el informe", "Abrir una revisión anterior"]
@@ -199,7 +199,7 @@ def sequence_window():
 def flow():
     """Whole process, one column per stage."""
     c = Canvas(1900, 1230, "Flujo de una revisión",
-               "Es el mismo para la skill y la interfaz. Se lee por columnas, de izquierda a derecha")
+               "Modos parcial y completa, iguales en la skill y la interfaz. Se lee por columnas")
     width, gap, left = 440, 20, 30
     middle = [left + width / 2 + i * (width + gap) for i in range(4)]
     for i, title in enumerate(("1. Buscar", "2. Filtrar", "3. Leer cada artículo", "4. Redactar y entregar")):
@@ -307,6 +307,36 @@ def flow():
     c.save(HERE / "3-flujo.png")
 
 
+def systematic_flow():
+    """Systematic mode: what the program does and what the person decides."""
+    c = Canvas(1200, 1010, "Revisión sistemática (PRISMA 2020)",
+               "El programa se detiene tres veces; repetir el mismo comando continúa")
+    left, right = 320, 880
+    steps = [
+        (110, left, "Ollama propone la pregunta, los criterios y las cadenas", "modelo"),
+        (200, right, "1. Corriges y apruebas protocolo.md", "usuario"),
+        (290, left, "Busca todo con cada cadena, une duplicados y aplica los años", "internet"),
+        (380, left, "Ollama sugiere incluir, excluir o duda por título y resumen", "modelo"),
+        (470, right, "2. Decides cada registro en cribado.xlsx", "usuario"),
+        (560, left, "Descarga los textos completos abiertos", "internet"),
+        (650, left, "Ollama sugiere una decisión por cada texto", "modelo"),
+        (740, right, "3. Decides en elegibilidad.xlsx y agregas tus PDF", "usuario"),
+        (830, left, "Extrae datos de los incluidos y redacta", "modelo"),
+        (920, left, "informe.md, tabla.xlsx, prisma.svg y registros.csv", "archivo"),
+    ]
+    for y, x, text, kind in steps:
+        c.box(x - 220, y, 440, 62, text, kind, 15)
+    for (y, x, *_), (next_y, next_x, *_) in zip(steps, steps[1:]):
+        if x == next_x:
+            c.line([(x, y + 62), (x, next_y)], head="full")
+        elif next_x > x:
+            c.line([(x + 220, y + 31), (next_x, y + 31), (next_x, next_y)], head="full")
+        else:
+            c.line([(x, y + 62), (x, next_y + 31), (next_x + 220, next_y + 31)], head="full")
+    c.legend(30, 992, ("usuario", "modelo", "internet", "archivo"))
+    c.save(HERE / "5-sistematica.png")
+
+
 def components():
     """Parts of the software and what each one talks to."""
     c = Canvas(1640, 1120, "Componentes: cómo está organizado el software",
@@ -318,7 +348,7 @@ def components():
     c.box(1010, 172, 280, 84, "Interfaz", "programa", 15, note="app.py: ventana nativa (Qt)")
     c.line([(390, 214), (560, 214)], head="open", label="ejecuta", size=13)
     c.box(560, 330, 520, 78, "Motor de la revisión", "programa", 17,
-          note="pipeline.py: ordena las etapas, guarda el avance y reanuda")
+          note="pipeline.py: etapas, avance y reanudación; systematic.py: modo sistemática")
     c.line([(700, 256), (700, 330)], head="open")
     c.line([(1080, 256), (1080, 300), (960, 300), (960, 330)], head="open")
     c.box(110, 330, 260, 78, "Configuración", "programa", 15, note="config.py: claves, modelo y carpeta")
@@ -369,7 +399,8 @@ def components():
 
 def main() -> int:
     """Draw everything; fail if some text does not fit."""
-    for draw in (use_cases_skill, use_cases_window, sequence_skill, sequence_window, flow, components):
+    for draw in (use_cases_skill, use_cases_window, sequence_skill, sequence_window, flow, systematic_flow,
+                 components):
         draw()
     for problem in PROBLEMS:
         print("REVISAR:", problem)

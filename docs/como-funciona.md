@@ -36,6 +36,10 @@ Las dos usan el mismo motor, así que los mismos datos de entrada siguen el mism
 
 Si agregas más de 10 documentos propios, la parcial los lee todos. Cada documento tarda unos 45 segundos.
 
+### Modo sistemática (PRISMA 2020)
+
+Es un proceso aparte, en el que el modelo propone y una persona decide: apruebas el protocolo, decides por título y resumen y decides por texto completo. No hay máximo de documentos, se guarda todo registro con su motivo y se dibuja el diagrama PRISMA. Ver el diagrama 5.
+
 ### Filtros (todos opcionales)
 
 - **Palabras clave:** orientan la búsqueda y ponen primero los documentos que las mencionan. No descartan.
@@ -104,7 +108,7 @@ Los colores significan lo mismo en todos: azul, usuario; verde, programa; naranj
 
 ![Flujo de una revisión](diagramas/3-flujo.png)
 
-**Qué muestra:** el proceso completo, igual para la skill y la interfaz.
+**Qué muestra:** el proceso completo de los modos parcial y completa, igual para la skill y la interfaz.
 
 **Cómo leerlo:** por columnas, de izquierda a derecha. Los rombos son decisiones. La tercera columna se repite con cada artículo.
 
@@ -120,10 +124,21 @@ Los colores significan lo mismo en todos: azul, usuario; verde, programa; naranj
 
 **Para explicarlo:** el motor (`pipeline.py`) dirige y cada módulo tiene una sola tarea. Para agregar una fuente basta un conector nuevo en `sources/`. A las fuentes salen los términos de búsqueda y los DOI, no el análisis. Con la skill, Claude también recibe la conversación y la visión de conjunto del informe.
 
+### 5. Revisión sistemática
+
+![Revisión sistemática](diagramas/5-sistematica.png)
+
+**Qué muestra:** el modo sistemática y sus tres pausas.
+
+**Cómo leerlo:** de arriba abajo. A la izquierda lo que hace el programa; en azul, lo que decide la persona.
+
+**Para explicarlo:** el modelo nunca decide qué entra. Cada registro descartado queda anotado con su etapa y su motivo, y de ahí salen los números del diagrama PRISMA.
+
 ## Límites que conviene mencionar
 
 - **"Cita localizada" no significa "correcto".** Significa que la frase existe en el documento. Revisa el original antes de citar.
-- **No es una revisión sistemática.** Trae hasta 100 resultados por consulta y fuente, no todo lo publicado.
+- **Parcial y completa no son revisiones sistemáticas:** traen hasta 100 resultados por consulta y fuente.
+- **La sistemática no cumple sola PRISMA:** un revisor, sin riesgo de sesgo, certeza, metaanálisis ni registro.
 - **Artículos de pago:** sin versión abierta, solo se analiza el resumen. Puedes descargarlos con tu acceso institucional y agregarlos.
 - **Limitaciones y trabajos futuros:** se extraen de lo que declaran los autores, pero puede colarse alguna frase que critica a otros métodos.
 - **Versiones repetidas:** un preprint y su artículo publicado, con otro título y otro DOI, pueden aparecer como dos trabajos.

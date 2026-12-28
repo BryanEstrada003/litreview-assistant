@@ -56,6 +56,26 @@ litreview "..." --modo completa --max 80     # los que elijas
 
 Si se interrumpe, repite el mismo comando y continúa donde quedó.
 
+## Revisión sistemática (PRISMA 2020)
+
+```bash
+litreview "tema" --modo sistematica --desde 2018
+```
+
+El modelo propone y tú decides. El programa se detiene tres veces; después de cada una, repite el mismo comando (en la ventana, «Continuar revisión»).
+
+| Pausa | Archivo | Qué haces |
+|---|---|---|
+| Protocolo | `protocolo.md` | Corriges la pregunta, los criterios y las cadenas de búsqueda, y escribes «Aprobado: sí» |
+| Título y resumen | `cribado.xlsx` | Escribes «incluir» o «excluir» en **Tu decisión** para cada registro |
+| Texto completo | `elegibilidad.xlsx` | Decides otra vez; si excluyes, indicas el criterio. Para un texto que no se recuperó, puedes dar la ruta de tu PDF |
+
+Entrega además `prisma.svg` (diagrama de flujo), `registros.csv` (cada registro y por qué quedó fuera) y una sección de métodos en el informe.
+
+- El cribado puede tener cientos de registros. Las sugerencias usan un modelo local y se equivocan: revisa también las exclusiones.
+- Busca en OpenAlex, Scopus, Repositorio ESPOL, LA Referencia, PubMed, DOAJ y arXiv con cadenas booleanas, y en la Revista Tecnológica ESPOL con palabras sueltas. AmeliCA, Redalyc y SciELO, Crossref y Semantic Scholar quedan fuera porque su búsqueda no es reproducible.
+- **No cumple por sí solo los 27 ítems de PRISMA:** hay un solo revisor, no evalúa riesgo de sesgo ni certeza, no hace metaanálisis y no registra el protocolo.
+
 ## Origen
 
 Este proyecto partió de [local-deep-researcher](https://github.com/langchain-ai/local-deep-researcher) (licencia MIT), cuyo código ya no se incluye.
