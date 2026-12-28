@@ -4,7 +4,7 @@ import argparse
 import sys
 
 from literature_review.config import CONFIG_FILE, load_settings
-from literature_review.models import Cancelled, ReviewError
+from literature_review.models import Cancelled, Paused, ReviewError
 from literature_review.sources import SOURCES
 
 
@@ -84,7 +84,9 @@ def main() -> int:
         prog="litreview", description="Revisión literaria con fuentes académicas y un modelo local."
     )
     parser.add_argument("tema", nargs="?", help="tema o pregunta de investigación")
-    parser.add_argument("--modo", choices=["parcial", "completa"], default="parcial")
+    parser.add_argument("--modo", choices=["parcial", "completa", "sistematica"],
+                        default="parcial", help="sistematica sigue PRISMA y se detiene para que "
+                        "apruebes el protocolo y decidas qué se incluye")
     parser.add_argument("--max", type=most, metavar="N|todos", dest="limit",
                         help="solo en completa: máximo de documentos que se leen; sin esta opción, "
                         "todos los relevantes. La parcial siempre lee hasta 10")
@@ -119,12 +121,21 @@ def main() -> int:
         parser.error(f"fuentes desconocidas: {', '.join(unknown)}")
 
     from literature_review.analyze import split_groups, split_terms
-    from literature_review.pipeline import DEFAULT_LIMIT, PARTIAL, Options, Review
+    from literature_review.pipeline import (
+        DEFAULT_LIMIT,
+        PARTIAL,
+        SYSTEMATIC,
+        Options,
+        Review,
+    )
 
     fixed = DEFAULT_LIMIT[PARTIAL]
     if args.modo == PARTIAL and args.limit not in (None, fixed):
         parser.error(f"la revisión parcial siempre lee hasta {fixed} documentos; para elegir el "
                      "máximo usa --modo completa")
+    if args.modo == SYSTEMATIC and (args.limit is not None or args.vista_previa or args.quitar):
+        parser.error("la revisión sistemática no admite --max, --vista-previa ni --quitar: tú "
+                     "decides en sus archivos qué se incluye")
     if args.vista_previa and args.quitar:
         parser.error("usa --vista-previa primero y --quitar después, por separado")
 
@@ -159,6 +170,9 @@ def main() -> int:
                               "para continuarla.")
         print(f"Carpeta: {review.folder}", flush=True)
         folder = review.run()
+    except Paused as pause:
+        print(f"PAUSA: {pause}")
+        return 0
     except ReviewError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
@@ -169,7 +183,8 @@ def main() -> int:
             return 0
         print("Detenido. Repite el mismo comando para continuar donde quedó.", file=sys.stderr)
         return 130
-    print(f"LISTO: {folder}/informe.md, tabla.xlsx y referencias.bib")
+    more = ", prisma.svg y registros.csv" if args.modo == SYSTEMATIC else ""
+    print(f"LISTO: {folder}/informe.md, tabla.xlsx y referencias.bib{more}")
     return 0
 
 

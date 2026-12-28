@@ -48,7 +48,7 @@ from literature_review.analyze import (
     suggest_keywords,
 )
 from literature_review.config import CONFIG_FILE, ensure_config, load_settings
-from literature_review.models import Cancelled, Paper, ReviewError
+from literature_review.models import Cancelled, Paper, Paused, ReviewError
 from literature_review.ollama import Ollama
 from literature_review.pipeline import (
     COMPLETE,
@@ -56,6 +56,7 @@ from literature_review.pipeline import (
     NO_LIMIT,
     PARTIAL,
     SECONDS_PER_PAPER,
+    SYSTEMATIC,
     Event,
     Options,
     Review,
@@ -80,6 +81,7 @@ class Worker(QThread):
     finished_ok = Signal(str)
     failed = Signal(str)
     stopped = Signal()
+    paused = Signal(str, str)
 
     def __init__(self, options: Options, preview: bool = False):
         """Keep the options until the thread starts."""
@@ -115,6 +117,8 @@ class Worker(QThread):
             self.finished_ok.emit(str(review.run()))
         except Cancelled:
             self.stopped.emit()
+        except Paused as pause:
+            self.paused.emit(str(pause), str(pause.path or ""))
         except ReviewError as error:
             self.failed.emit(str(error))
         except Exception as error:  # show it instead of closing the window
@@ -301,6 +305,7 @@ class Window(QMainWindow):
         self.mode = QComboBox()
         self.mode.addItem("Parcial (búsqueda rápida)", PARTIAL)
         self.mode.addItem("Completa (búsqueda amplia)", COMPLETE)
+        self.mode.addItem("Sistemática (PRISMA, decides tú)", SYSTEMATIC)
         self.limit = QSpinBox()
         self.limit.setRange(NO_LIMIT, 10_000)
         self.limit.setSpecialValueText("Todos los relevantes")
@@ -361,6 +366,11 @@ class Window(QMainWindow):
             "programa trabajando solo."
         )
         layout.addWidget(self.preview_first)
+        self.pending = QPushButton()
+        self.pending.clicked.connect(self.open_pending)
+        self.pending.hide()
+        layout.addWidget(self.pending)
+        self.pending_file = ""
         self.start = self._button("Iniciar revisión", self.begin)
         self.start.setDefault(True)
         self.stop = self._button("Detener", self.halt)
@@ -416,6 +426,7 @@ class Window(QMainWindow):
             ("Abrir tabla (Excel)", "tabla.xlsx"),
             ("Abrir informe", "informe.md"),
             ("Abrir BibTeX", "referencias.bib"),
+            ("Abrir PRISMA", "prisma.svg"),
             ("Abrir carpeta", ""),
         ):
             button = self._button(text, lambda _=False, name=name: self.open_file(name))
@@ -462,12 +473,14 @@ class Window(QMainWindow):
             self.added.addItem(text.strip())
 
     def mode_changed(self):
-        """Fix the limit in parcial and give back the user's own in completa."""
-        if self.limit.isEnabled() and self.mode.currentData() == PARTIAL:
+        """Fix the limit outside completa and give back the user's own there."""
+        mode = self.mode.currentData()
+        if self.limit.isEnabled() and mode != COMPLETE:
             self.own_limit = self.limit.value()
-        fixed = self.mode.currentData() == PARTIAL
-        self.limit.setEnabled(not fixed)
-        self.limit.setValue(DEFAULT_LIMIT[PARTIAL] if fixed else self.own_limit)
+        self.limit.setEnabled(mode == COMPLETE)
+        self.limit.setValue(self.own_limit if mode == COMPLETE else DEFAULT_LIMIT[mode])
+        if hasattr(self, "preview_first"):
+            self.preview_first.setEnabled(mode != SYSTEMATIC)
 
     def ask_keywords(self):
         """Ask the local model for keywords on the topic."""
@@ -544,8 +557,9 @@ class Window(QMainWindow):
                 split_terms(self.keywords.toPlainText()), split_groups(self.required.text()),
                 split_terms(self.exclude.text()),
             ),
-            self.preview_first.isChecked(),
+            self.preview_first.isChecked() and self.mode.currentData() != SYSTEMATIC,
         )
+        self.worker.paused.connect(self.pause)
         self.worker.listed.connect(self.show_list)
         self.worker.progress.connect(self.advance)
         self.worker.located.connect(self.locate)
@@ -574,6 +588,8 @@ class Window(QMainWindow):
     def clear(self):
         """Empty the results."""
         self.folder = None
+        self.pending.hide()
+        self.start.setText("Iniciar revisión")
         self.preview.table.setRowCount(0)
         self.preview.go.setEnabled(False)
         self.studies.setRowCount(0)
@@ -606,6 +622,24 @@ class Window(QMainWindow):
         self.bar.setValue(0)
         self.status.setText(message)
 
+    def pause(self, message: str, path: str):
+        """Tell what the systematic review waits for."""
+        self.settle(message)
+        self.log.appendPlainText(message)
+        self.pending_file = path
+        if path:
+            self.pending.setText(f"Abrir {Path(path).name}")
+            self.pending.show()
+        self.start.setText("Continuar revisión")
+        for button in self.exports[-1:]:  # only the folder exists so far
+            button.setEnabled(True)
+        if not self.closing:
+            QMessageBox.information(self, "Falta tu decisión", message)
+
+    def open_pending(self):
+        """Open the file that the review waits for."""
+        QDesktopServices.openUrl(QUrl.fromLocalFile(self.pending_file))
+
     def fail(self, message: str):
         """Explain a failed review."""
         self.settle("No se pudo terminar.")
@@ -627,6 +661,7 @@ class Window(QMainWindow):
             self.tabs.setCurrentWidget(self.report)
         for button in self.exports:
             button.setEnabled(True)
+        self.exports[3].setEnabled((folder / "prisma.svg").exists())
 
     def open_previous(self):
         """Load a saved review."""
@@ -648,10 +683,21 @@ class Window(QMainWindow):
         self.keywords.setPlainText(", ".join(options.get("keywords", [])))
         self.required.setText("; ".join(", ".join(g) for g in options.get("required", [])))
         self.exclude.setText(", ".join(options.get("exclude", [])))
+        # The same options are needed to continue that review
+        self.mode.setCurrentIndex(self.mode.findData(options["mode"]))
+        self.since.setValue(options.get("since") or self.since.minimum())
+        if options["mode"] == COMPLETE:
+            self.limit.setValue(options.get("limit", NO_LIMIT))
+        for name, check in self.sources.items():
+            check.setChecked(check.isEnabled() and name in options.get("sources", []))
+        self.added.clear()
+        self.added.addItems(options.get("added", []))
         for record in state["records"]:
             self.show_record(record)
         self.show_folder(Path(chosen))
         self.status.setText("Revisión cargada" if state["finished"] else "Revisión sin terminar")
+        if not state["finished"] and options["mode"] == SYSTEMATIC:
+            self.start.setText("Continuar revisión")
 
     def open_file(self, name: str):
         """Open an exported file with the desktop's program."""

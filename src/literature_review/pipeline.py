@@ -10,7 +10,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from literature_review import analyze, report, synthesize
+from literature_review import analyze, report, synthesize, systematic
 from literature_review.config import Settings
 from literature_review.dedupe import deduplicate, fingerprint, same_text
 from literature_review.fulltext import ABSTRACT, find_document, pdf_to_text, read_paper
@@ -29,11 +29,12 @@ from literature_review.sources.http import SourceError
 from literature_review.sources.open_indexes import find_doi, openalex_lookup
 from literature_review.userinput import load_item
 
-PARTIAL, COMPLETE = "parcial", "completa"
+PARTIAL, COMPLETE, SYSTEMATIC = "parcial", "completa", "sistematica"
 # queries per language, least results per query and least candidates scored by the model
-DEPTH = {PARTIAL: (2, 15, 80), COMPLETE: (4, 25, 240)}
+# the systematic mode searches with the strings of its protocol, without any of these caps
+DEPTH = {PARTIAL: (2, 15, 80), COMPLETE: (4, 25, 240), SYSTEMATIC: (0, systematic.MOST, 0)}
 NO_LIMIT = 0
-DEFAULT_LIMIT = {PARTIAL: 10, COMPLETE: NO_LIMIT}
+DEFAULT_LIMIT = {PARTIAL: 10, COMPLETE: NO_LIMIT, SYSTEMATIC: NO_LIMIT}
 OLD_LIMIT = {PARTIAL: 10, COMPLETE: 40}  # for reviews saved before the limit was an option
 MAX_PER_QUERY = 100  # the most that the sources give in one page
 CANDIDATES_PER_PAPER = 6
@@ -63,7 +64,7 @@ class Options:
 
     def __post_init__(self):
         """Use the mode's own limit when the user gave none; that of parcial is fixed."""
-        if self.limit is None or self.mode == PARTIAL:
+        if self.limit is None or self.mode in (PARTIAL, SYSTEMATIC):
             self.limit = DEFAULT_LIMIT.get(self.mode, NO_LIMIT)
 
 
@@ -135,7 +136,7 @@ class Review:
         if not self.options.topic.strip():
             raise ReviewError("Escribe el tema de la revisión.")
         if self.options.mode not in DEPTH:
-            raise ReviewError("El modo debe ser parcial o completa.")
+            raise ReviewError("El modo debe ser parcial, completa o sistematica.")
         if self.options.limit < 0:
             raise ReviewError("El máximo de documentos no puede ser negativo.")
         wanted = asdict(self.options)
@@ -194,6 +195,8 @@ class Review:
         state = self.state
         self._step("Comprobando Ollama")
         self.llm.check()
+        if self.options.mode == SYSTEMATIC:
+            return systematic.run(self)
         if state["papers"] is None:
             self._search()
         papers = [Paper.from_dict(p) for p in state["papers"]]
@@ -214,6 +217,22 @@ class Review:
                 "Ningún documento relevante tenía texto o resumen disponible. Prueba un tema más "
                 "amplio, más años o agrega tus PDF."
             )
+        self._write_sections()
+        self._step("Guardando informe, tabla y referencias")
+        report.export(self.folder, state)
+        state["finished"] = True
+        self._save()
+        return self.folder
+
+    def read(self, paper: Paper):
+        """Return the text of a paper, its basis and its file."""
+        return read_paper(paper)
+
+    def _write_sections(self) -> None:
+        """Write the sections of the report that are still missing."""
+        state = self.state
+        if not state["records"]:
+            return  # a systematic review may end without any included study
         plan = synthesize.sections(state["records"])
         if not state["sections"]:
             state["groups"] = synthesize.group_papers(
@@ -235,11 +254,7 @@ class Review:
             state["sections"].append(
                 {"title": "Disponibilidad de datos y código", "text": shared, "dropped": 0}
             )
-        self._step("Guardando informe, tabla y referencias")
-        report.export(self.folder, state)
-        state["finished"] = True
-        self._save()
-        return self.folder
+            self._save()
 
     def _search(self) -> None:
         options, state = self.options, self.state

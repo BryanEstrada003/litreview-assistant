@@ -4,6 +4,7 @@ import json
 import re
 import threading
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 from openpyxl import load_workbook
@@ -16,6 +17,7 @@ from literature_review import (
     pipeline,
     report,
     synthesize,
+    systematic,
     userinput,
 )
 from literature_review.config import Settings
@@ -23,12 +25,14 @@ from literature_review.dedupe import deduplicate, fingerprint, same_text
 from literature_review.models import (
     BadAnswer,
     Cancelled,
+    Hits,
     Paper,
+    Paused,
     ReviewError,
     compact,
     split_name,
 )
-from literature_review.sources import Source, open_indexes, regional, scopus
+from literature_review.sources import Source, http, open_indexes, regional, scopus
 from literature_review.sources.http import SourceError
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -984,3 +988,229 @@ def test_command_line_rejects_a_limit_in_partial_mode(monkeypatch, capsys):
     with pytest.raises(SystemExit):
         run_cli(monkeypatch, capsys, "tema", "--modo", "parcial", "--max", "50")
     assert "siempre lee hasta 10" in capsys.readouterr().err
+
+
+# --------------------------------------------------------------- systematic review (PRISMA)
+
+SENTENCES = "Introducción. Metodología. Resultados. " + "palabra " * 50
+
+
+def study(title, number, year=2022, abstract=SENTENCES):
+    return Paper(title, ["Mora, Ana"], year, doi=f"10.1000/{number}", abstract=f"{abstract} {title}")
+
+
+def systematic_setup(tmp_path, monkeypatch, broken=()):
+    """Offline sources and model; return a function that runs the review once, like the CLI."""
+    good = study("Sigatoka en banano con drones y cámaras", 1)
+    first = [good, study("Economía del mercado del banano", 2), study("Sigatoka sin texto abierto", 3),
+             study("Estudio antiguo de Sigatoka en banano", 4, year=2001),
+             study("Sigatoka descrita solo en una carta", 5)]
+    second = [study("Sigatoka en banano con drones y cámaras", 1)]
+    failing = set(broken)
+
+    def source(name, label, papers):
+        def search(query, limit, since, keys):
+            if name in failing:
+                failing.discard(name)  # it works on the second try
+                raise SourceError("HTTP 503")
+            return Hits([Paper.from_dict(p.to_dict()) for p in papers], len(papers) + 3, len(papers))
+
+        return Source(name, label, search, ("es",))
+
+    sources = {"openalex": source("openalex", "OpenAlex", first),
+               "doaj": source("doaj", "DOAJ", second)}
+    monkeypatch.setattr(systematic, "SOURCES", sources)
+
+    def read(paper):
+        if "sin texto" in paper.title and not paper.local_path:
+            return paper.abstract, "solo resumen", None
+        return f"Texto de {paper.title}. " * 20, "texto completo", (b"%PDF-1", ".pdf")
+
+    monkeypatch.setattr(pipeline, "read_paper", read)
+    monkeypatch.setattr(pipeline, "find_document", lambda p, document: document)
+    monkeypatch.setattr(pipeline, "openalex_lookup", lambda *args: [])
+    monkeypatch.setattr(systematic, "draft", lambda review: {
+        "pregunta": "¿Cómo se detecta la Sigatoka?",
+        "inclusion": ["Estudia Sigatoka en banano", "Usa datos propios"],
+        "exclusion": ["Trata solo de economía", "No es un estudio"],
+        "conceptos": [{"es": ["banano"], "en": ["banana"], "pt": ["banana"]},
+                      {"es": ["sigatoka"], "en": ["sigatoka"], "pt": ["sigatoka"]}],
+    })
+
+    def suggest(llm, protocol, texts, full):
+        return [{"suggestion": "excluir", "criterion": "E1", "why": "economía"}
+                if "Economía" in text else
+                {"suggestion": "incluir", "criterion": "", "why": "cumple"} for text in texts]
+
+    monkeypatch.setattr(systematic, "suggest", suggest)
+    monkeypatch.setattr(analyze, "classify", lambda llm, p, text: "estudio_original")
+    monkeypatch.setattr(analyze, "extract", lambda llm, kind, text: {
+        n: row("dato", analyze.VERIFIED, "cita") for n in analyze.STUDY_FIELDS})
+    monkeypatch.setattr(synthesize, "write_section", lambda *args: ("Texto [1].", 0))
+
+    def once(**options):
+        opts = pipeline.Options("Sigatoka", "sistematica", 2015, ["openalex", "doaj"], **options)
+        review = pipeline.Review(opts, Settings(output=tmp_path))
+        review.llm = FakeLLM()
+        folder = review.run()
+        return folder, review.state
+
+    return once
+
+
+def pause_of(once):
+    with pytest.raises(Paused) as caught:
+        once()
+    return caught.value
+
+
+def approve(path):
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace("Aprobado: no", "Aprobado: sí").replace("Revisor: ", "Revisor: Ana"),
+                    encoding="utf-8")
+
+
+def answer(path, choose):
+    """Fill the workbook as the user would; choose returns the cells to write for a title."""
+    book = load_workbook(path)
+    sheet = book["Decisiones"]
+    headers = [c.value for c in sheet[1]]
+    for cells in sheet.iter_rows(min_row=2):
+        written = choose(cells[headers.index("Título")].value)
+        for name, value in written.items():
+            cells[headers.index(name)].value = value
+    book.save(path)
+
+
+def test_systematic_review_waits_for_every_decision(tmp_path, monkeypatch):
+    once = systematic_setup(tmp_path, monkeypatch)
+    protocol = pause_of(once).path
+    assert protocol.name == "protocolo.md"
+    assert '("banano" OR "banana") AND ("sigatoka")' in protocol.read_text(encoding="utf-8")
+    assert pause_of(once).path == protocol  # still not approved: nothing is searched
+    approve(protocol)
+
+    screening = pause_of(once).path
+    assert screening.name == "cribado.xlsx"
+    answer(screening, lambda title: {"Tu decisión": "incluir"} if "drones" in title else {})
+    pause = pause_of(once)
+    assert "Faltan 3 de 4" in str(pause)  # the old study never reaches the person
+    answer(screening, lambda title: {"Tu decisión": "excluir" if "Economía" in title else "Incluir"})
+
+    eligibility = pause_of(once).path
+    assert eligibility.name == "elegibilidad.xlsx"
+    # excluding what the model would include needs the person's reason
+    answer(eligibility, lambda title: {"Tu decisión": "excluir"} if "carta" in title else
+           {"Tu decisión": "incluir"} if "drones" in title else {})
+    assert "Tu criterio" in str(pause_of(once))
+    answer(eligibility, lambda title: {"Tu criterio": "E2"} if "carta" in title else {})
+
+    folder, state = once()
+    data = state["systematic"]
+    n = systematic.counts(data)
+    assert state["finished"] and len(state["records"]) == n["included"] == 1
+    assert (n["databases"], n["duplicates"], n["years"], n["screened"]) == (6, 1, 1, 4)
+    assert (n["screen_excluded"], n["not_retrieved"], n["full_excluded"]) == (1, 1, 1)
+    assert n["reasons"] == {"E2": 1}
+    assert n["databases"] + n["added"] == (
+        n["not_documents"] + n["duplicates"] + n["years"] + n["filters"] + n["retracted"]
+        + n["screen_excluded"] + n["not_retrieved"] + n["full_excluded"] + n["included"])
+    records = (folder / "registros.csv").read_text(encoding="utf-8-sig").splitlines()
+    assert len(records) == 1 + 6 and any("duplicado" in line for line in records)
+    ElementTree.fromstring((folder / "prisma.svg").read_text(encoding="utf-8"))
+    informe = (folder / "informe.md").read_text(encoding="utf-8")
+    assert "## Métodos" in informe and "Ana" in informe and "incompleta: se trajeron 5 de 8" in informe
+    assert "La persona cambió 0 de 4" in informe and "1 de 2 a texto completo" in informe
+
+
+def test_systematic_own_pdf_and_changed_protocol(tmp_path, monkeypatch):
+    once = systematic_setup(tmp_path, monkeypatch)
+    protocol = pause_of(once).path
+    approve(protocol)
+    screening = pause_of(once).path
+    answer(screening, lambda title: {"Tu decisión": "incluir"})
+    eligibility = pause_of(once).path
+    answer(eligibility, lambda title: {} if "sin texto" in title else {"Tu decisión": "incluir"})
+    pdf = tmp_path / "mio.pdf"
+    pdf.write_bytes(b"%PDF-1")
+    answer(eligibility, lambda title: {"PDF propio": str(pdf)} if "sin texto" in title else {})
+    protocol.write_text(protocol.read_text(encoding="utf-8").replace("Usa datos propios",
+                                                                     "Usa datos de campo"),
+                        encoding="utf-8")
+    pause = pause_of(once)  # the recovered text needs its own decision
+    assert "Faltan 1 de 4" in str(pause)
+    answer(eligibility, lambda title: {"Tu decisión": "incluir"} if "sin texto" in title else {})
+    folder, state = once()
+    n = systematic.counts(state["systematic"])
+    assert n["not_retrieved"] == 0 and n["included"] == 4
+    assert "Usa datos de campo" in (folder / "informe.md").read_text(encoding="utf-8")
+    assert state["systematic"]["deviations"]
+
+
+def test_systematic_search_must_be_complete_before_screening(tmp_path, monkeypatch):
+    once = systematic_setup(tmp_path, monkeypatch, broken=["doaj"])
+    approve(pause_of(once).path)
+    assert "DOAJ: HTTP 503" in str(pause_of(once))
+    assert pause_of(once).path.name == "cribado.xlsx"
+
+
+def test_systematic_review_may_include_nothing(tmp_path, monkeypatch):
+    once = systematic_setup(tmp_path, monkeypatch)
+    approve(pause_of(once).path)
+    answer(pause_of(once).path, lambda title: {"Tu decisión": "excluir"})
+    folder, state = once()
+    assert state["finished"] and not state["records"]
+    assert systematic.counts(state["systematic"])["included"] == 0
+    assert (folder / "prisma.svg").exists()
+
+
+def test_protocol_without_criteria_is_rejected():
+    with pytest.raises(ReviewError, match="criterios de inclusión"):
+        systematic.parse("## Pregunta\n¿Algo?\n")
+
+
+def test_boolean_strings():
+    concepts = [{"es": ["banano"], "en": ["banana", 'mal"o']}, {"en": ["sigatoka"]}]
+    assert systematic.boolean(concepts, ("es", "en")) == (
+        '("banano" OR "banana" OR "mal o") AND ("sigatoka")')
+    assert systematic.boolean(concepts, ("en",), arxiv=True) == (
+        '(all:"banana" OR all:"mal o") AND (all:"sigatoka")')
+
+
+def test_suggestions_survive_an_unreadable_answer():
+    protocol = {"question": "q", "include": {"I1": "a"}, "exclude": {"E1": "b"},
+                "languages": "", "types": ""}
+
+    class Broken:
+        def chat(self, *args):
+            raise BadAnswer("x")
+
+    rows = systematic.suggest(Broken(), protocol, ["uno", "dos"], full=False)
+    assert [r["suggestion"] for r in rows] == ["duda", "duda"]
+
+
+@pytest.mark.parametrize(
+    "answers, full, expected",
+    [
+        ({"I1": "si", "I2": "si", "E1": "no"}, False, ("incluir", "")),
+        ({"I1": "si", "I2": "no", "E1": "no"}, False, ("duda", "")),
+        ({"I1": "si", "I2": "no", "E1": "no"}, True, ("excluir", "I2")),
+        ({"I1": "no", "I2": "no claro", "E1": "no"}, False, ("excluir", "I1")),
+        ({"I1": "si", "I2": "si", "E1": "si"}, False, ("excluir", "E1")),
+        ({"I1": "si", "I2": "no claro", "E1": "no"}, True, ("duda", "")),
+    ],
+)
+def test_suggestion_follows_each_criterion(answers, full, expected):
+    protocol = {"include": {"I1": "a", "I2": "b"}, "exclude": {"E1": "c"}}
+    assert systematic.verdict(protocol, answers, full) == expected
+
+
+def test_paged_search_stops_and_keeps_what_it_got():
+    def page(number):
+        if number == 3:
+            raise SourceError("HTTP 502")
+        return [Paper(f"T{number}")], 1, 10, number + 1
+
+    hits = http.paged(page, 100, 1)
+    assert (len(hits), hits.fetched, hits.total) == (2, 2, 10)
+    assert len(http.paged(page, 1, 1)) == 1

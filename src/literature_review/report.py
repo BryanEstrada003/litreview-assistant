@@ -160,10 +160,13 @@ def write_xlsx(path: Path, state: dict) -> None:
             _link(
                 _append(out, [cite(item), paper.title, item["reason"], paper.link])[3], paper.link
             )
-    search = _sheet(book, "Búsqueda", ["Fuente", "Consulta", "Resultados", "Estado"],
-                    [30, 44, 12, 60])
+    dated = any("date" in row for row in state["log"])
+    search = _sheet(book, "Búsqueda", ["Fuente", "Consulta", "Resultados", "Estado",
+                    *(["Fecha", "Total que informa la fuente"] if dated else [])],
+                    [30, 44, 12, 60, 12, 14])
     for row in state["log"]:
-        _append(search, [row["source"], row["query"], row["count"], row["status"]])
+        extra = [row.get("date", ""), row.get("total")] if dated else []
+        _append(search, [row["source"], row["query"], row["count"], row["status"], *extra])
     book.save(path)
 
 
@@ -244,6 +247,7 @@ def write_markdown(path: Path, state: dict) -> None:
     if dropped:
         lines += [f"> Frases retiradas del análisis: {dropped}, porque sus citas o cifras no "
                   "correspondían a las fichas.", ""]
+    lines += state.get("methods", [])  # only the systematic mode describes its method
     for section in state["sections"]:
         lines += [f"## {section['title']}", "", section["text"], ""]
     for title, wanted in (("Fichas de estudios", False), ("Fichas de reviews", True)):
