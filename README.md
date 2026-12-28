@@ -15,6 +15,15 @@ litreview --diagnostico      # comprueba Ollama y cada fuente
 
 Las claves de Scopus, OpenAlex y Semantic Scholar van en `~/.config/litreview/.env`.
 
+### Skill
+
+La skill usa el comando `litreview`, así que instala primero el programa. Después cópiala a tu carpeta de skills:
+
+```bash
+mkdir -p ~/.claude/skills
+cp -r skills/revision-literaria ~/.claude/skills/
+```
+
 ## Uso
 
 **Con Claude:** pídelo con una frase, por ejemplo "haz una revisión literaria parcial sobre Sigatoka negra en banano con imágenes".
