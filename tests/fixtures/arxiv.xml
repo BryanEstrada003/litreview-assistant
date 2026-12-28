@@ -1,0 +1,87 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/YkraAqhp+MEx83DRaMIhmywwb3E</id>
+  <title>arXiv Query: search_query=all:banana AND all:disease&amp;id_list=&amp;start=0&amp;max_results=3</title>
+  <updated>2026-12-19T05:06:23Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=all:banana+AND+all:disease&amp;start=0&amp;max_results=3&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>10</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2004.03718v1</id>
+    <title>Mobile-Based Deep Learning Models for Banana Diseases Detection</title>
+    <updated>2020-04-07T21:17:45Z</updated>
+    <link href="https://arxiv.org/abs/2004.03718v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2004.03718v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Smallholder farmers in Tanzania are challenged on the lack of tools for early detection of banana diseases. This study aimed at developing a mobile application for early detection of Fusarium wilt race 1 and black Sigatoka banana diseases using deep learning. We used a dataset of 3000 banana leaves images. We pre-trained our model on Resnet152 and Inceptionv3 Convolution Neural Network architectures. The Resnet152 achieved an accuracy of 99.2% and Inceptionv3 an accuracy of 95.41%. On deployment using Android mobile phones, we chose Inceptionv3 since it has lower memory requirements compared to Resnet152. The mobile application on real environment detected the two diseases with a confidence level of 99% of the captured leaf area. This result indicates the potential in improving the yield of bananas by smallholder farmers using a tool for early detection of diseases.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-04-07T21:17:45Z</published>
+    <arxiv:comment>Paper presented at the ICLR 2020 Workshop on Computer Vision for Agriculture (CV4A)</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Sophia Sanga</name>
+    </author>
+    <author>
+      <name>Victor Mero</name>
+    </author>
+    <author>
+      <name>Dina Machuve</name>
+    </author>
+    <author>
+      <name>Davis Mwanganda</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2609.25040v1</id>
+    <title>BananaVLM: A Domain-Adapted Vision Language Model for Banana Crop Disease Diagnosis</title>
+    <updated>2026-08-27T13:28:21Z</updated>
+    <link href="https://arxiv.org/abs/2609.25040v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2609.25040v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Banana crop diseases threaten food security across the world, yet field diagnosis remains difficult because of limited expert access and visual similarity among disease classes. We present BananaVLM, a domain-adapted vision-language model for banana disease diagnosis built on LLaVA-v1.5-7B and fine-tuned with Low-Rank Adaptation (LoRA). To address the lack of multimodal agricultural instruction data, we introduce BananaInstruct, an automated pipeline that converts raw disease images into $\approx$80,000 question--answer pairs without manual annotation, using LLaVA-1.5-13B for symptom descriptions and Mistral-7B for agricultural Q&amp;A generation and label grounding. Evaluated against 14 open-source and 5 closed-source VLMs on a nine-class benchmark, BananaVLM achieves 92.21% in-domain and 83.28% out-of-domain (OOD) classification accuracy, outperforming the best closed-source baseline, Gemini~2.5~Pro, by 49.8 and 63.3 percentage points, respectively. Binary healthy/diseased identification reaches 98.38% OOD accuracy with 1.00 recall. A controlled LoRA--DoRA comparison shows that DoRA performance degrades across epochs, while LoRA remains more effective for fine-grained classification. Qualitative evaluation using nine LLM judges yields G-Eval win rates of 0.81--0.96, while five domain experts prefer BananaVLM in 98.48% of 990 blind pairwise comparisons. These results show that lightweight domain adaptation with automated instruction tuning is an effective and scalable approach for specialized agricultural AI. Code, datasets, and model weights are available at https://github.com/samy101/banana-vlm</summary>
+    <category term="q-bio.QM" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-08-27T13:28:21Z</published>
+    <arxiv:comment>11 pages</arxiv:comment>
+    <arxiv:primary_category term="q-bio.QM"/>
+    <author>
+      <name>Sangam Kumar Jena</name>
+    </author>
+    <author>
+      <name>Pandarasamy Arjunan</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1909.02169v2</id>
+    <title>Estimating a novel stochastic model for within-field disease dynamics of banana bunchy top virus via approximate Bayesian computation</title>
+    <updated>2020-03-16T04:08:44Z</updated>
+    <link href="https://arxiv.org/abs/1909.02169v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1909.02169v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The Banana Bunchy Top Virus (BBTV) is one of the most economically important vector-borne banana diseases throughout the Asia-Pacific Basin and presents a significant challenge to the agricultural sector. Current models of BBTV are largely deterministic, limited by an incomplete understanding of interactions in complex natural systems, and the appropriate identification of parameters. A stochastic network-based Susceptible-Infected model has been created which simulates the spread of BBTV across the subsections of a banana plantation, parameterising nodal recovery, neighbouring and distant infectivity across summer and winter. Findings from posterior results achieved through Markov Chain Monte Carlo approach to approximate Bayesian computation suggest seasonality in all parameters, which are influenced by correlated changes in inspection accuracy, temperatures and aphid activity. This paper demonstrates how the model may be used for monitoring and forecasting of various disease management strategies to support policy-level decision making.</summary>
+    <category term="stat.AP" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-09-05T00:40:46Z</published>
+    <arxiv:comment>40 pages, 16 figures</arxiv:comment>
+    <arxiv:primary_category term="stat.AP"/>
+    <author>
+      <name>Abhishek Varghese</name>
+      <arxiv:affiliation>School of Mathematical Sciences, Queensland University of Technology, Brisbane, Australia</arxiv:affiliation>
+      <arxiv:affiliation>ARC Centre for Excellence in Mathematical and Statistical Frontiers</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Christopher Drovandi</name>
+      <arxiv:affiliation>School of Mathematical Sciences, Queensland University of Technology, Brisbane, Australia</arxiv:affiliation>
+      <arxiv:affiliation>ARC Centre for Excellence in Mathematical and Statistical Frontiers</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Kerrie Mengersen</name>
+      <arxiv:affiliation>School of Mathematical Sciences, Queensland University of Technology, Brisbane, Australia</arxiv:affiliation>
+      <arxiv:affiliation>ARC Centre for Excellence in Mathematical and Statistical Frontiers</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Antonietta Mira</name>
+      <arxiv:affiliation>Institute of Computational Science, Universita della Svizzera italiana, Lugano, Switzerland</arxiv:affiliation>
+      <arxiv:affiliation>Department of Science and High Technology, Universita degli Studi dell Insubria, Como, Italy</arxiv:affiliation>
+    </author>
+    <arxiv:doi>10.1371/journal.pcbi.1007878</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1371/journal.pcbi.1007878" title="doi"/>
+  </entry>
+</feed>

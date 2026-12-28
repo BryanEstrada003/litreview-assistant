@@ -1,0 +1,762 @@
+{
+  "id" : null,
+  "scope" : null,
+  "query" : "banano sigatoka",
+  "appliedFilters" : null,
+  "sort" : null,
+  "configuration" : null,
+  "type" : "discover",
+  "_links" : {
+    "self" : {
+      "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%2520sigatoka&dsoType=item"
+    }
+  },
+  "_embedded" : {
+    "searchResult" : {
+      "_embedded" : {
+        "objects" : [ {
+          "hitHighlights" : {
+            "dc.title" : [ "Análisis de costos de <em>sigatoka</em> negra en el cultivo de <em>banano</em>" ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/72742d63-3093-4d75-b495-8acba72eabec"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "72742d63-3093-4d75-b495-8acba72eabec",
+              "uuid" : "72742d63-3093-4d75-b495-8acba72eabec",
+              "name" : "Análisis de costos de sigatoka negra en el cultivo de banano",
+              "handle" : "123456789/11069",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Cherrez Molina, Manuel José",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Frías Flores, Gerardo Emilio",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                }, {
+                  "value" : "Pazmiño, Miguel Yagual",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 2
+                }, {
+                  "value" : "Mejía., Marco Tulio",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 3
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2010-07-14",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
+                  "value" : "2010-07-14",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2010-07-14",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "The development of this project took place in the Zone of Guayas Province called Piedrero, the purpose of it is the implementation of cost analysis of the control of Black Sigatoka, investigating both the method of the Committee of Action for the Resistance Fungicides \"Method FRAC\" which meets in an appropriate way the proposed guidelines thus preserving the fungicide molecules and providing an appropriate control for the plantation, the Traditional Method takes control in an empirically more economic way without an action plan. For this analysis it was necessary to compile the information and the respective analysis of the productions and the number of fungicide applications. The methodology used to study them is the analysis of variance. Concluding that the FRAC is the optimal method for inspecting the health of Black Sigatoka in banana cultivation.",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://www.dspace.espol.edu.ec/handle/123456789/11069",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : "openAccess",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : -1
+                } ],
+                "dc.subject" : [ {
+                  "value" : "SIGATOKA NEGRA",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "FRAC (FUNGICIDE RESISTANCE ACTION COMMITTEE).",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                } ],
+                "dc.title" : [ {
+                  "value" : "Análisis de costos de sigatoka negra en el cultivo de banano",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.type" : [ {
+                  "value" : "Article",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-10-29T20:58:45.183482Z",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/72742d63-3093-4d75-b495-8acba72eabec/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/72742d63-3093-4d75-b495-8acba72eabec/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/72742d63-3093-4d75-b495-8acba72eabec/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/72742d63-3093-4d75-b495-8acba72eabec/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/72742d63-3093-4d75-b495-8acba72eabec/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/72742d63-3093-4d75-b495-8acba72eabec/relationships"
+                },
+                "version" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/72742d63-3093-4d75-b495-8acba72eabec/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/72742d63-3093-4d75-b495-8acba72eabec/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/72742d63-3093-4d75-b495-8acba72eabec/thumbnail"
+                },
+                "submitter" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/72742d63-3093-4d75-b495-8acba72eabec/submitter"
+                },
+                "self" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/72742d63-3093-4d75-b495-8acba72eabec"
+                }
+              }
+            }
+          }
+        }, {
+          "hitHighlights" : {
+            "dc.description.abstract" : [ "El cultivo de <em>banano</em> es el mas importante en la economía del país y desde hace dos décadas enfrenta un problema fitosanitario foliar de difícil manejo conocido como <em>Sigatoka</em> negra el cual es producido por el hongo Mycosphaerella fijiensis, esto representa un rubro substancial en los costos de producción del <em>banano</em> y un impacto ambiental negativo por las excesivas aplicaciones de fungicidas, causando daños al medio ambiente [19] .En el presente estudio, se evalúo el efecto de micronutrientes Orgánicos e Inorgánicos sobre parámetros de desarrollo en plantas de <em>banano</em> Cavendish (AAA), cultivar ‘Williams’ y de severidad de la <em>Sigatoka</em> negra en condiciones de invernadero. ", "Las dosis pueden ser implementadas en los planes de control de algunos productores de <em>banano</em> en el Ecuador." ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/5761b7f0-2c4f-4a5f-9a4b-a23c114adc26"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "5761b7f0-2c4f-4a5f-9a4b-a23c114adc26",
+              "uuid" : "5761b7f0-2c4f-4a5f-9a4b-a23c114adc26",
+              "name" : "Determinación del efecto de la planificación de micronutrientesen plantas de banano, grupo cavendish en condiciones controladas",
+              "handle" : "123456789/20765",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Torres Gallegos, José Luis",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Santos O., Efren",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2012-04-26",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
+                  "value" : "2012-04-26",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2012-04-26",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "El cultivo de banano es el mas importante en la economía del país y desde hace dos décadas enfrenta un problema fitosanitario foliar de difícil manejo conocido como Sigatoka negra el cual es producido por el hongo Mycosphaerella fijiensis, esto representa un rubro substancial en los costos de producción del banano y un impacto ambiental negativo por las excesivas aplicaciones de fungicidas, causando daños al medio ambiente [19] .En el presente estudio, se evalúo el efecto de micronutrientes Orgánicos e Inorgánicos sobre parámetros de desarrollo en plantas de banano Cavendish (AAA), cultivar ‘Williams’ y de severidad de la Sigatoka negra en condiciones de invernadero. Cuatro micronutrientes, Cu, B, Mn, Zn, inorgánicos y orgánicos, fueron aplicados a plantas de banano a concentraciones baja media y alta a intervalos semanales, su experimentación proporciono evidencia sobre el efecto inhibitorio del pH y de algunos micronutrientes, los que reducen la Sigatoka negra en las plantas de efecto invernadero en aplicaciones semanales, el Zn(500g/ha) y Mn(200g/ha ) mostraron una acción favorable en la inhibición del crecimiento y desarrollo de Sigatoka negra en todas las inoculaciones de M. fijiensis. . Las dosis pueden ser implementadas en los planes de control de algunos productores de banano en el Ecuador.",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://www.dspace.espol.edu.ec/handle/123456789/20765",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : "openAccess",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : -1
+                } ],
+                "dc.subject" : [ {
+                  "value" : "MICRONUTRIENTES",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "CU",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                }, {
+                  "value" : "B",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 2
+                }, {
+                  "value" : "SIGATOKA NEGRA",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 3
+                }, {
+                  "value" : "ZN",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 4
+                }, {
+                  "value" : "MN",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 5
+                } ],
+                "dc.title" : [ {
+                  "value" : "Determinación del efecto de la planificación de micronutrientesen plantas de banano, grupo cavendish en condiciones controladas",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-10-29T14:53:55.885124Z",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/5761b7f0-2c4f-4a5f-9a4b-a23c114adc26/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/5761b7f0-2c4f-4a5f-9a4b-a23c114adc26/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/5761b7f0-2c4f-4a5f-9a4b-a23c114adc26/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/5761b7f0-2c4f-4a5f-9a4b-a23c114adc26/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/5761b7f0-2c4f-4a5f-9a4b-a23c114adc26/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/5761b7f0-2c4f-4a5f-9a4b-a23c114adc26/relationships"
+                },
+                "version" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/5761b7f0-2c4f-4a5f-9a4b-a23c114adc26/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/5761b7f0-2c4f-4a5f-9a4b-a23c114adc26/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/5761b7f0-2c4f-4a5f-9a4b-a23c114adc26/thumbnail"
+                },
+                "submitter" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/5761b7f0-2c4f-4a5f-9a4b-a23c114adc26/submitter"
+                },
+                "self" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/5761b7f0-2c4f-4a5f-9a4b-a23c114adc26"
+                }
+              }
+            }
+          }
+        }, {
+          "hitHighlights" : {
+            "dc.description.abstract" : [ "Se realizó el presente estudio para obtener una escala porcentual, que permita evaluar el desarrollo de la <em>Sigatoka</em> negra sobre plantas en invernadero. Los datos utilizados en este estudio corresponden a imágenes digitales obtenidas de las hojas de  plantas de <em>banano</em> inoculadas en invernadero del Centro de Investigaciones Biotecnológicas del Ecuador, estas imágenes fueron recogidas periódicamente. " ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/c2f0a459-2d14-4033-814a-93d9b09e9098"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "c2f0a459-2d14-4033-814a-93d9b09e9098",
+              "uuid" : "c2f0a459-2d14-4033-814a-93d9b09e9098",
+              "name" : "Desarrollo de un modelo porcentual para la evaluación de sigatoka negra en condiciones de invernadero",
+              "handle" : "123456789/2037",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Ribadeneira Coloma, Betsy",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Ruiz Barzola, Omar",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2009-03-05",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
+                  "value" : "2009-03-05",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2009-03-05",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "Se realizó el presente estudio para obtener una escala porcentual, que permita evaluar el desarrollo de la Sigatoka negra sobre plantas en invernadero. Los datos utilizados en este estudio corresponden a imágenes digitales obtenidas de las hojas de  plantas de banano inoculadas en invernadero del Centro de Investigaciones Biotecnológicas del Ecuador, estas imágenes fueron recogidas periódicamente. El estudio empieza con el diseño muestral, se utilizó como tipo de muestreo el método por conglomerado, y se obtuvo un tamaño de muestra de 136 observaciones,  estas hojas se seleccionaron de un total de 1500 hojas la que conformaron la población objetivo en el estudio. Además se construyó contrastes de hipótesis, entre ellos está el siguiente: El área calculada usando el factor Murray y el área calculada por imágenes digitales difieren significativamente, siendo el área calculada con el factor de Murray la que sobreestima el área digital. Se creó un modelo de regresión que permita calcular el área foliar a partir del largo y ancho de la hoja. Al agrupar las hojas según el síntoma se determinó los intervalos de confianza para cada media del porcentaje de infección dentro de cada grupo, estos intervalos permitieron establecer los rangos de la nueva escala porcentual",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://www.dspace.espol.edu.ec/handle/123456789/2037",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : "openAccess",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : -1
+                } ],
+                "dc.subject" : [ {
+                  "value" : "SIGATOKA NEGRA",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "REGRESION",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                }, {
+                  "value" : "AREA DE LA HOJA DE PLANTA DE BANANO",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 2
+                } ],
+                "dc.title" : [ {
+                  "value" : "Desarrollo de un modelo porcentual para la evaluación de sigatoka negra en condiciones de invernadero",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.type" : [ {
+                  "value" : "Article",
+                  "language" : "en",
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-10-30T12:50:51.853946Z",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/c2f0a459-2d14-4033-814a-93d9b09e9098/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/c2f0a459-2d14-4033-814a-93d9b09e9098/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/c2f0a459-2d14-4033-814a-93d9b09e9098/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/c2f0a459-2d14-4033-814a-93d9b09e9098/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/c2f0a459-2d14-4033-814a-93d9b09e9098/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/c2f0a459-2d14-4033-814a-93d9b09e9098/relationships"
+                },
+                "version" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/c2f0a459-2d14-4033-814a-93d9b09e9098/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/c2f0a459-2d14-4033-814a-93d9b09e9098/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/c2f0a459-2d14-4033-814a-93d9b09e9098/thumbnail"
+                },
+                "submitter" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/c2f0a459-2d14-4033-814a-93d9b09e9098/submitter"
+                },
+                "self" : {
+                  "href" : "https://www.dspace.espol.edu.ec/server/api/core/items/c2f0a459-2d14-4033-814a-93d9b09e9098"
+                }
+              }
+            }
+          }
+        } ]
+      },
+      "page" : {
+        "number" : 0,
+        "size" : 3,
+        "totalPages" : 80,
+        "totalElements" : 239
+      },
+      "_links" : {
+        "next" : {
+          "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%20sigatoka&dsoType=item&page=1&size=3"
+        },
+        "last" : {
+          "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%20sigatoka&dsoType=item&page=79&size=3"
+        },
+        "self" : {
+          "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%20sigatoka&dsoType=item&size=3"
+        }
+      }
+    },
+    "facets" : [ {
+      "name" : "author",
+      "facetType" : "text",
+      "facetLimit" : 5,
+      "minValue" : "(coautor)  Reyna Zamora, Kelvin Dalton",
+      "maxValue" : "Zurita, Sonia, Directora",
+      "openByDefault" : true,
+      "page" : {
+        "number" : 0,
+        "size" : 5
+      },
+      "_links" : {
+        "next" : {
+          "href" : "https://www.dspace.espol.edu.ec/server/api/discover/facets/author?query=banano%20sigatoka&dsoType=item&page=1&size=5"
+        },
+        "self" : {
+          "href" : "https://www.dspace.espol.edu.ec/server/api/discover/facets/author?query=banano%20sigatoka&dsoType=item&size=5"
+        }
+      },
+      "_embedded" : {
+        "values" : [ {
+          "label" : "Espol",
+          "count" : 28,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%2520sigatoka&dsoType=item&f.author=Espol,equals"
+            }
+          }
+        }, {
+          "label" : "ESPOL. FIEC",
+          "count" : 5,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%2520sigatoka&dsoType=item&f.author=ESPOL.%20FIEC,equals"
+            }
+          }
+        }, {
+          "label" : "Fimcp",
+          "count" : 5,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%2520sigatoka&dsoType=item&f.author=Fimcp,equals"
+            }
+          }
+        }, {
+          "label" : "Huayamave Correa, Silvia Susana",
+          "count" : 4,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%2520sigatoka&dsoType=item&f.author=Huayamave%20Correa,%20Silvia%20Susana,equals"
+            }
+          }
+        }, {
+          "label" : "Chávez Navarrete, Eduardo Francisco",
+          "count" : 3,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%2520sigatoka&dsoType=item&f.author=Ch%C3%A1vez%20Navarrete,%20Eduardo%20Francisco,equals"
+            }
+          }
+        } ]
+      }
+    }, {
+      "name" : "subject",
+      "facetType" : "hierarchical",
+      "facetLimit" : 5,
+      "openByDefault" : false,
+      "page" : {
+        "number" : 0,
+        "size" : 5
+      },
+      "_links" : {
+        "next" : {
+          "href" : "https://www.dspace.espol.edu.ec/server/api/discover/facets/subject?query=banano%20sigatoka&dsoType=item&page=1&size=5"
+        },
+        "self" : {
+          "href" : "https://www.dspace.espol.edu.ec/server/api/discover/facets/subject?query=banano%20sigatoka&dsoType=item&size=5"
+        }
+      },
+      "_embedded" : {
+        "values" : [ {
+          "label" : "Banano",
+          "count" : 23,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%2520sigatoka&dsoType=item&f.subject=Banano,equals"
+            }
+          }
+        }, {
+          "label" : "Sigatoka negra",
+          "count" : 19,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%2520sigatoka&dsoType=item&f.subject=Sigatoka%20negra,equals"
+            }
+          }
+        }, {
+          "label" : "SIGATOKA NEGRA",
+          "count" : 17,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%2520sigatoka&dsoType=item&f.subject=SIGATOKA%20NEGRA,equals"
+            }
+          }
+        }, {
+          "label" : "MYCOSPHAERELLA FIJIENSIS",
+          "count" : 11,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%2520sigatoka&dsoType=item&f.subject=MYCOSPHAERELLA%20FIJIENSIS,equals"
+            }
+          }
+        }, {
+          "label" : "BANANO",
+          "count" : 7,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%2520sigatoka&dsoType=item&f.subject=BANANO,equals"
+            }
+          }
+        } ]
+      }
+    }, {
+      "name" : "dateIssued",
+      "facetType" : "date",
+      "facetLimit" : 5,
+      "minValue" : "-01-05T14:",
+      "maxValue" : "Rodríguez Grimón, René Oscar",
+      "openByDefault" : false,
+      "page" : {
+        "number" : 0,
+        "size" : 5
+      },
+      "_links" : {
+        "self" : {
+          "href" : "https://www.dspace.espol.edu.ec/server/api/discover/facets/dateIssued?query=banano%20sigatoka&dsoType=item&size=5"
+        }
+      },
+      "_embedded" : {
+        "values" : [ {
+          "label" : "1980 - 2039",
+          "count" : 238,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%2520sigatoka&dsoType=item&f.dateIssued=%5B1980%20TO%202039%5D,equals"
+            }
+          }
+        } ]
+      }
+    }, {
+      "name" : "has_content_in_original_bundle",
+      "facetType" : "standard",
+      "facetLimit" : 2,
+      "openByDefault" : false,
+      "page" : {
+        "number" : 0,
+        "size" : 2
+      },
+      "_links" : {
+        "self" : {
+          "href" : "https://www.dspace.espol.edu.ec/server/api/discover/facets/has_content_in_original_bundle?query=banano%20sigatoka&dsoType=item&size=2"
+        }
+      },
+      "_embedded" : {
+        "values" : [ {
+          "label" : "true",
+          "count" : 239,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%2520sigatoka&dsoType=item&f.has_content_in_original_bundle=true,equals"
+            }
+          }
+        } ]
+      }
+    }, {
+      "name" : "entityType",
+      "facetType" : "text",
+      "facetLimit" : 5,
+      "openByDefault" : false,
+      "_links" : {
+        "self" : {
+          "href" : "https://www.dspace.espol.edu.ec/server/api/discover/facets/entityType?query=banano%20sigatoka&dsoType=item"
+        }
+      },
+      "_embedded" : {
+        "values" : [ ]
+      }
+    }, {
+      "name" : "access_status",
+      "facetType" : "text",
+      "facetLimit" : 10,
+      "openByDefault" : false,
+      "page" : {
+        "number" : 0,
+        "size" : 10
+      },
+      "_links" : {
+        "self" : {
+          "href" : "https://www.dspace.espol.edu.ec/server/api/discover/facets/access_status?query=banano%20sigatoka&dsoType=item&size=10"
+        }
+      },
+      "_embedded" : {
+        "values" : [ {
+          "label" : "open.access",
+          "count" : 239,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://www.dspace.espol.edu.ec/server/api/discover/search/objects?query=banano%2520sigatoka&dsoType=item&f.access_status=open.access,equals"
+            }
+          }
+        } ]
+      }
+    } ]
+  }
+}
