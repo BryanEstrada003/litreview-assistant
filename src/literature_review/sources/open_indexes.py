@@ -6,8 +6,8 @@ import time
 import xml.etree.ElementTree as ET
 from urllib.parse import quote
 
-from literature_review.models import Paper, compact, to_year
-from literature_review.sources.http import get
+from literature_review.models import Hits, Paper, compact, to_year
+from literature_review.sources.http import get, paged
 
 OPENALEX = "https://api.openalex.org/works"
 OPENALEX_FIELDS = (
@@ -74,7 +74,15 @@ def openalex(query, limit, since, keys):
     params = {"search": query, "per-page": min(limit, 100), "select": OPENALEX_FIELDS}
     if since:
         params["filter"] = f"from_publication_date:{since}-01-01"
-    return parse_openalex(get(OPENALEX, params, _openalex_headers(keys)).json())
+
+    def page(cursor):
+        extra = {"cursor": cursor} if cursor else {}
+        data = get(OPENALEX, {**params, **extra}, _openalex_headers(keys)).json()
+        meta = data.get("meta") or {}
+        return (parse_openalex(data), len(data.get("results", [])), meta.get("count"),
+                meta.get("next_cursor"))
+
+    return paged(page, limit, "*" if limit > 100 else "")
 
 
 def openalex_lookup(field, values, keys):
@@ -137,10 +145,12 @@ def parse_crossref(data: dict) -> list[Paper]:
 
 def crossref(query, limit, since, keys):
     """Search Crossref."""
-    params = {"query.bibliographic": query, "rows": limit}
+    params = {"query.bibliographic": query, "rows": min(limit, 1000)}
     if since:
         params["filter"] = f"from-pub-date:{since}"
-    return parse_crossref(get("https://api.crossref.org/works", params).json())
+    data = get("https://api.crossref.org/works", params).json()
+    message = data["message"]
+    return Hits(parse_crossref(data), message.get("total-results"), len(message["items"]))
 
 
 def parse_pubmed(xml: str) -> list[Paper]:
@@ -186,12 +196,22 @@ def pubmed(query, limit, since, keys):
     }
     if since:
         params |= {"datetype": "pdat", "mindate": since, "maxdate": 3000}
-    ids = get(base + "esearch.fcgi", params).json()["esearchresult"].get("idlist", [])
+    found = get(base + "esearch.fcgi", params).json()["esearchresult"]
+    ids = found.get("idlist", [])
+    total = int(found["count"]) if str(found.get("count", "")).isdigit() else None
     time.sleep(0.4)
-    if not ids:
-        return []
-    params = {"db": "pubmed", "id": ",".join(ids), "retmode": "xml"}
-    return parse_pubmed(get(base + "efetch.fcgi", params).text)
+
+    def page(start):
+        batch = ids[start : start + 200]
+        if not batch:
+            return [], 0, total, None
+        params = {"db": "pubmed", "id": ",".join(batch), "retmode": "xml"}
+        papers = parse_pubmed(get(base + "efetch.fcgi", params).text)
+        if start + 200 < len(ids):
+            time.sleep(0.4)
+        return papers, len(batch), total, start + 200 if start + 200 < len(ids) else None
+
+    return paged(page, limit, 0)
 
 
 def parse_doaj(data: dict) -> list[Paper]:
@@ -218,12 +238,23 @@ def parse_doaj(data: dict) -> list[Paper]:
 
 
 def doaj(query, limit, since, keys):
-    """Search DOAJ."""
-    terms = " AND ".join(query.split())
+    """Search DOAJ; a query with AND or OR is sent as it is."""
+    boolean = re.search(r"\b(AND|OR)\b", query)
+    terms = f"({query})" if boolean else " AND ".join(query.split())
     if since:
         terms += f" AND bibjson.year:[{since} TO 3000]"
     url = "https://doaj.org/api/search/articles/" + quote(terms, safe="")
-    return parse_doaj(get(url, {"pageSize": min(limit, 100)}).json())
+    size = min(limit, 100)
+
+    def page(number):
+        if number > 1:
+            time.sleep(1)
+        data = get(url, {"pageSize": size, "page": number}, retries=4).json()  # often answers 502
+        received = len(data.get("results", []))
+        # The server may give fewer than asked per page, so only its total ends the search
+        return parse_doaj(data), received, data.get("total"), number + 1
+
+    return paged(page, min(limit, 1000), 1)  # DOAJ gives no more than 1000 results
 
 
 def parse_arxiv(xml: str) -> list[Paper]:
@@ -250,15 +281,25 @@ def parse_arxiv(xml: str) -> list[Paper]:
 
 
 def arxiv(query, limit, since, keys):
-    """Search arXiv, waiting between calls as its terms ask."""
-    params = {
-        "search_query": " AND ".join(f"all:{word}" for word in query.split()),
-        "max_results": limit,
-        "sortBy": "relevance",
-    }
-    answer = get("https://export.arxiv.org/api/query", params, timeout=45, retries=4)
-    time.sleep(3)
-    return parse_arxiv(answer.text)
+    """Search arXiv, waiting between calls as its terms ask.
+
+    A query that already names its fields, such as all:, is sent as it is.
+    """
+    terms = query if "all:" in query else " AND ".join(f"all:{word}" for word in query.split())
+    size = min(limit, 500)
+
+    def page(start):
+        params = {"search_query": terms, "max_results": size, "sortBy": "relevance"}
+        if start:
+            params["start"] = start
+        answer = get("https://export.arxiv.org/api/query", params, timeout=45, retries=4)
+        time.sleep(3)
+        count = re.search(r"totalResults[^>]*>(\d+)<", answer.text)
+        total = int(count.group(1)) if count else None
+        papers = parse_arxiv(answer.text)
+        return papers, len(papers), total, start + size if len(papers) == size else None
+
+    return paged(page, limit, 0)
 
 
 def parse_semantic_scholar(data: dict) -> list[Paper]:
@@ -304,4 +345,5 @@ def semantic_scholar(query, limit, since, keys):
         redirects=not key,
     )
     time.sleep(1.1)
-    return parse_semantic_scholar(answer.json())
+    data = answer.json()
+    return Hits(parse_semantic_scholar(data), data.get("total"), len(data.get("data") or []))

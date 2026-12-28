@@ -5,6 +5,25 @@ import unicodedata
 from dataclasses import asdict, dataclass, field, fields
 
 
+class Hits(list):
+    """Papers of one search, with what the source says about how many there are."""
+
+    def __init__(self, papers=(), total: int | None = None, fetched: int | None = None):
+        """Keep the total, None if the source does not tell, and the number of raw entries."""
+        super().__init__(papers)
+        self.total = total
+        self.fetched = len(self) if fetched is None else fetched
+
+
+class Paused(Exception):
+    """The review waits for the user to complete a file."""
+
+    def __init__(self, message: str, path=None):
+        """Keep the file that the user has to open."""
+        super().__init__(message)
+        self.path = path
+
+
 class ReviewError(Exception):
     """A problem the user can act on; the message is shown as is."""
 

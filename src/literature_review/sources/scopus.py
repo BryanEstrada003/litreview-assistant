@@ -1,9 +1,10 @@
 """Scopus, through the official Elsevier API and the user's own key."""
 
-from literature_review.models import Paper, to_year
+from literature_review.models import Hits, Paper, to_year
 from literature_review.sources.http import SourceError, get
 
 PAGE = 25
+MOST = 5000  # the API gives nothing beyond this position
 
 
 def parse_scopus(data: dict) -> list[Paper]:
@@ -34,19 +35,20 @@ def parse_scopus(data: dict) -> list[Paper]:
 
 def scopus(query, limit, since, keys):
     """Search Scopus page by page, as it gives at most 25 results at a time."""
-    papers = []
-    for start in range(0, limit, PAGE):
+    papers, total, fetched = [], None, 0
+    for start in range(0, min(limit, MOST), PAGE):
         try:
             count = min(PAGE, limit - start)
-            page, received = _page(query, count, start, since, keys)
+            page, received, total = _page(query, count, start, since, keys)
         except SourceError:
             if papers:
                 break
             raise
         papers += page
+        fetched += received
         if received < count:
             break
-    return papers
+    return Hits(papers, total, fetched)
 
 
 def _page(query, count, start, since, keys):
@@ -75,4 +77,8 @@ def _page(query, count, start, since, keys):
                 ) from second
             raise
     data = answer.json()
-    return parse_scopus(data), len(data.get("search-results", {}).get("entry", []))
+    results = data.get("search-results", {})
+    count = str(results.get("opensearch:totalResults", ""))
+    total = int(count) if count.isdigit() else None
+    entries = [e for e in results.get("entry", []) if "error" not in e]
+    return parse_scopus(data), len(entries), total

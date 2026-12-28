@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 from bs4 import BeautifulSoup
 
 from literature_review.models import Paper, to_year
-from literature_review.sources.http import SourceError, get
+from literature_review.sources.http import SourceError, get, paged
 
 ESPOL = "https://www.dspace.espol.edu.ec/server/api"
 SITES = (
@@ -60,7 +60,17 @@ def espol(query, limit, since, keys):
     params = {"dsoType": "item", "size": min(limit, 100), "query": query}
     if since:
         params["f.dateIssued"] = f"[{since} TO 2100],equals"
-    return parse_espol(get(f"{ESPOL}/discover/search/objects", params).json())
+
+    def page(number):
+        extra = {"page": number} if number else {}
+        data = get(f"{ESPOL}/discover/search/objects", {**params, **extra}).json()
+        result = data["_embedded"]["searchResult"]
+        info = result.get("page") or {}
+        received = len(result["_embedded"].get("objects", []))
+        following = number + 1 if number + 1 < info.get("totalPages", 0) else None
+        return parse_espol(data), received, info.get("totalElements"), following
+
+    return paged(page, limit, 0)
 
 
 def parse_rte(page: str) -> list[Paper]:
@@ -123,9 +133,17 @@ def lareferencia(query, limit, since, keys):
     params += [("field[]", name) for name in names]
     if since:
         params.append(("filter[]", f"publishDate:[{since} TO 2100]"))
-    return parse_lareferencia(
-        get("https://www.lareferencia.info/vufind/api/v1/search", params).json()
-    )
+    size = min(limit, 100)
+
+    def page(number):
+        extra = [("page", number)] if number > 1 else []
+        url = "https://www.lareferencia.info/vufind/api/v1/search"
+        data = get(url, params + extra).json()
+        received = len(data.get("records") or [])
+        following = number + 1 if received == size else None
+        return parse_lareferencia(data), received, data.get("resultCount"), following
+
+    return paged(page, limit, 1)
 
 
 def web_search(query: str, limit: int) -> list[dict]:

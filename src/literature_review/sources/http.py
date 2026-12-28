@@ -5,6 +5,8 @@ import time
 
 import httpx
 
+from literature_review.models import Hits
+
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) litreview/0.1"
 MAX_BYTES = 60_000_000
 
@@ -45,6 +47,28 @@ def get(url, params=None, headers=None, timeout=30.0, retries=2, redirects=True,
         except (httpx.HTTPError, httpx.InvalidURL, ValueError) as error:
             problem = type(error).__name__
     raise SourceError(problem)
+
+
+def paged(page, limit: int, token=None) -> Hits:
+    """Ask for pages until there are no more or the limit is reached.
+
+    page(token) returns the papers, the number of raw entries, the total the source reports and
+    the token of the next page. A failure after the first page keeps what was already received.
+    """
+    papers, fetched, total = [], 0, None
+    while fetched < limit:
+        try:
+            batch, received, reported, token = page(token)
+        except SourceError:
+            if fetched:
+                break
+            raise
+        papers += batch
+        fetched += received
+        total = reported if reported is not None else total
+        if not received or token is None or (total is not None and fetched >= total):
+            break
+    return Hits(papers, total, fetched)
 
 
 class Answer:
