@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="" width="120">
+
 # litreview-assistant
 
 Revisiones literarias con fuentes académicas y un modelo local de Ollama. Busca, filtra, lee y compara artículos, y entrega un informe, una tabla en Excel, las referencias en BibTeX y los documentos de acceso abierto.

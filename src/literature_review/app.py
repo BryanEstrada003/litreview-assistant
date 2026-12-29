@@ -751,7 +751,7 @@ def main() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName("Revisión literaria")
     app.setDesktopFileName("litreview")
-    app.setWindowIcon(QIcon.fromTheme("accessories-dictionary"))
+    app.setWindowIcon(QIcon(str(Path(__file__).with_name("icon.png"))))
     app.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, False)
     window = Window()
     window.show()
