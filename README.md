@@ -81,14 +81,14 @@ Entrega además `prisma.svg` (diagrama de flujo), `registros.csv` (cada registro
 Aparte de las revisiones: qué publicó un investigador, a quién cita y dónde se publica en su área.
 
 ```bash
-litreview-autor "Changying Li"                                          # lista quiénes tienen ese nombre
-litreview-autor "Changying Li" --orcid 0000-0003-2590-4797              # el nombre es obligatorio; el ORCID, opcional
-litreview-autor "Changying Li" --id A5007872497 --claves pheno --desde 2021
+litreview-autor "Michael Estrada Santana"                                  # lista quiénes tienen ese nombre
+litreview-autor "Michael Estrada Santana" --orcid 0009-0001-9644-8322      # el nombre es obligatorio; el ORCID, opcional
+litreview-autor "Michael Estrada Santana" --orcid 0009-0001-9644-8322 --claves "deep learning" --desde 2021
 ```
 
 Con solo el nombre se busca en OpenAlex y en ORCID, y cada candidato muestra su ORCID si lo tiene. El identificador tiene que corresponder al nombre.
 
-En la ventana es la pestaña «Investigador»; con Claude, por ejemplo, "analiza las publicaciones de Changying Li sobre fenotipado".
+En la ventana es la pestaña «Investigador»; con Claude, por ejemplo, "analiza las publicaciones de Michael Estrada Santana".
 
 | Opción | Para qué |
 |---|---|
