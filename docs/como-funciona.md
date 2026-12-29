@@ -48,6 +48,15 @@ Es un proceso aparte, en el que el modelo propone y una persona decide: apruebas
 
 Lo descartado queda en la tabla con su motivo.
 
+## Análisis de un investigador
+
+Es un módulo aparte (`litreview-autor`, pestaña «Investigador» o la skill `analisis-investigador`). Se busca el nombre, **el usuario elige** entre los homónimos y el programa:
+
+1. Descarga sus publicaciones de OpenAlex, filtra por año y palabras clave y une preprint y artículo. El modelo local resume cada una.
+2. Descarga las obras que citan y cuenta sus primeros autores.
+3. Suma dónde publica y dónde se publicó lo que cita.
+4. Describe las 10 primeras revistas y conferencias con datos de OpenAlex, sin texto del modelo.
+
 ## Qué entrega
 
 Cada revisión tiene su carpeta en `~/Documentos/revisiones/`:
@@ -133,6 +142,10 @@ Los colores significan lo mismo en todos: azul, usuario; verde, programa; naranj
 **Cómo leerlo:** de arriba abajo. A la izquierda lo que hace el programa; en azul, lo que decide la persona.
 
 **Para explicarlo:** el modelo nunca decide qué entra. Cada registro descartado queda anotado con su etapa y su motivo, y de ahí salen los números del diagrama PRISMA.
+
+### 6. Análisis de un investigador
+
+![Análisis de un investigador](diagramas/6-investigador.png)
 
 ## Límites que conviene mencionar
 

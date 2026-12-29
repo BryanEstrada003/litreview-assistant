@@ -24,11 +24,11 @@ chmod 600 ~/.config/litreview/.env
 
 ### Skill
 
-La skill usa el comando `litreview`, así que instala primero el programa. Después cópiala a tu carpeta de skills:
+Las dos skills (revisión literaria y análisis de un investigador) usan estos comandos, así que instala primero el programa. Después cópialas a tu carpeta de skills:
 
 ```bash
 mkdir -p ~/.claude/skills
-cp -r skills/revision-literaria ~/.claude/skills/
+cp -r skills/revision-literaria skills/analisis-investigador ~/.claude/skills/
 ```
 
 ## Uso
@@ -75,6 +75,29 @@ Entrega además `prisma.svg` (diagrama de flujo), `registros.csv` (cada registro
 - El cribado puede tener cientos de registros. Las sugerencias usan un modelo local y se equivocan: revisa también las exclusiones.
 - Busca en OpenAlex, Scopus, Repositorio ESPOL, LA Referencia, PubMed, DOAJ y arXiv con cadenas booleanas, y en la Revista Tecnológica ESPOL con palabras sueltas. AmeliCA, Redalyc y SciELO, Crossref y Semantic Scholar quedan fuera porque su búsqueda no es reproducible.
 - **No cumple por sí solo los 27 ítems de PRISMA:** hay un solo revisor, no evalúa riesgo de sesgo ni certeza, no hace metaanálisis y no registra el protocolo.
+
+## Análisis de un investigador
+
+Aparte de las revisiones: qué publicó un investigador, a quién cita y dónde se publica en su área.
+
+```bash
+litreview-autor "Changying Li"                                    # lista quiénes tienen ese nombre
+litreview-autor --id A5007872497 --claves pheno --desde 2021      # analiza al elegido
+```
+
+En la ventana es la pestaña «Investigador»; con Claude, por ejemplo, "analiza las publicaciones de Changying Li sobre fenotipado".
+
+| Opción | Para qué |
+|---|---|
+| `--id ID\|ORCID` | Elige entre investigadores con el mismo nombre |
+| `--claves "pheno"` | Solo sus publicaciones con alguna en el título o el resumen; vale una raíz |
+| `--solo-titulo` | Busca las claves solo en el título: menos falsos positivos («pheno» también está en *phenomena*) |
+| `--desde AÑO` | Año mínimo |
+| `--max N\|todos` | Publicaciones más recientes que se analizan (100 si no se indica) |
+
+Entrega `informe.md` y `tabla.xlsx` con: sus publicaciones con una síntesis, los primeros autores que cita, el ranking de revistas y conferencias y el perfil de las 10 primeras (editorial, web, temas, índice h, acceso abierto y APC).
+
+Todo sale de OpenAlex; el modelo local solo resume sus publicaciones. OpenAlex puede unir a homónimos en un mismo perfil, así que revisa la lista de publicaciones.
 
 ## Origen
 

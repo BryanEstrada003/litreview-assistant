@@ -47,6 +47,7 @@ from literature_review.analyze import (
     split_terms,
     suggest_keywords,
 )
+from literature_review.app_author import AuthorPanel
 from literature_review.config import CONFIG_FILE, ensure_config, load_settings
 from literature_review.models import Cancelled, Paper, Paused, ReviewError
 from literature_review.ollama import Ollama
@@ -274,7 +275,12 @@ class Window(QMainWindow):
         splitter.addWidget(self._results())
         splitter.setStretchFactor(1, 1)
         splitter.setSizes([380, 900])
-        self.setCentralWidget(splitter)
+        self.researcher = AuthorPanel()
+        self.researcher.idle.connect(self.finish_closing)
+        self.modules = QTabWidget()
+        self.modules.addTab(splitter, "Revisión")
+        self.modules.addTab(self.researcher, "Investigador")
+        self.setCentralWidget(self.modules)
 
     def _controls(self) -> QWidget:
         panel = QWidget()
@@ -508,8 +514,7 @@ class Window(QMainWindow):
         self.suggester = None
         self.suggest.setEnabled(True)
         self.suggest.setText("Sugerir")
-        if self.closing and not self.worker:
-            self.close()
+        self.finish_closing()
 
     def need_topic(self):
         """Point at the missing topic."""
@@ -721,18 +726,23 @@ class Window(QMainWindow):
     def thread_ended(self):
         """Release the worker, and finish closing if the user asked to."""
         self.worker = None
-        if self.closing:
+        self.finish_closing()
+
+    def finish_closing(self):
+        """Close the window once every background task has ended, if the user asked to."""
+        if self.closing and not (self.worker or self.suggester or self.researcher.busy()):
             self.close()
 
     def closeEvent(self, event):  # noqa: N802
         """Stop the review cleanly before closing."""
-        if not self.worker and not self.suggester:
+        if not (self.worker or self.suggester or self.researcher.busy()):
             event.accept()
             return
         event.ignore()
         if not self.closing:
             self.closing = True
             self.halt()
+            self.researcher.halt()
             self.status.setText("Guardando el avance antes de cerrar…")
 
 

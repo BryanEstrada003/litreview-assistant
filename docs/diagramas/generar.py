@@ -337,18 +337,40 @@ def systematic_flow():
     c.save(HERE / "5-sistematica.png")
 
 
+def author_flow():
+    """Analysis of one researcher."""
+    c = Canvas(900, 830, "Análisis de un investigador",
+               "Todos los datos salen de OpenAlex; repetir el mismo análisis lo continúa")
+    steps = [
+        (110, "Escribes el nombre, ORCID o ID", "usuario"),
+        (200, "OpenAlex lista quiénes pueden ser", "internet"),
+        (290, "Eliges cuál es, y palabras clave, año y máximo", "usuario"),
+        (380, "Descarga sus publicaciones y une versiones repetidas", "internet"),
+        (470, "Ollama resume cada publicación desde su resumen", "modelo"),
+        (560, "Descarga las obras citadas y cuenta primeros autores", "internet"),
+        (650, "Ordena revistas y describe las 10 primeras", "internet"),
+        (740, "informe.md y tabla.xlsx", "archivo"),
+    ]
+    for y, text, kind in steps:
+        c.box(230, y, 440, 62, text, kind, 15)
+    for (y, *_), (next_y, *_) in zip(steps, steps[1:]):
+        c.line([(450, y + 62), (450, next_y)], head="full")
+    c.legend(30, 815, ("usuario", "modelo", "internet", "archivo"))
+    c.save(HERE / "6-investigador.png")
+
+
 def components():
     """Parts of the software and what each one talks to."""
     c = Canvas(1640, 1120, "Componentes: cómo está organizado el software",
                "Las dos formas de uso comparten el mismo motor. Las flechas indican quién usa a quién")
     c.frame(30, 90, 1580, 780, "En tu computadora", "neutro", fill="#FCFCFD", size=16)
     c.frame(60, 130, 1520, 150, "Formas de uso", "usuario", fill="#F7FBFF")
-    c.box(110, 172, 280, 84, "Skill de Claude", "programa", 15, note="SKILL.md: lanza el comando. Claude funciona en internet")
-    c.box(560, 172, 280, 84, "Comando litreview", "programa", 15, note="cli.py: opciones de la terminal")
-    c.box(1010, 172, 280, 84, "Interfaz", "programa", 15, note="app.py: ventana nativa (Qt)")
+    c.box(110, 172, 280, 84, "Skills de Claude", "programa", 15, note="SKILL.md: lanzan los comandos. Claude funciona en internet")
+    c.box(560, 172, 280, 84, "Comandos", "programa", 15, note="cli.py: litreview. author.py: litreview-autor")
+    c.box(1010, 172, 280, 84, "Interfaz", "programa", 15, note="app.py y app_author.py: ventana (Qt)")
     c.line([(390, 214), (560, 214)], head="open", label="ejecuta", size=13)
     c.box(560, 330, 520, 78, "Motor de la revisión", "programa", 17,
-          note="pipeline.py: etapas, avance y reanudación; systematic.py: modo sistemática")
+          note="pipeline.py y systematic.py; author.py: análisis de un investigador")
     c.line([(700, 256), (700, 330)], head="open")
     c.line([(1080, 256), (1080, 300), (960, 300), (960, 330)], head="open")
     c.box(110, 330, 260, 78, "Configuración", "programa", 15, note="config.py: claves, modelo y carpeta")
@@ -400,7 +422,7 @@ def components():
 def main() -> int:
     """Draw everything; fail if some text does not fit."""
     for draw in (use_cases_skill, use_cases_window, sequence_skill, sequence_window, flow, systematic_flow,
-                 components):
+                 author_flow, components):
         draw()
     for problem in PROBLEMS:
         print("REVISAR:", problem)
