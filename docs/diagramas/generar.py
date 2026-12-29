@@ -340,13 +340,13 @@ def systematic_flow():
 def author_flow():
     """Analysis of one researcher."""
     c = Canvas(900, 830, "Análisis de un investigador",
-               "Todos los datos salen de OpenAlex; repetir el mismo análisis lo continúa")
+               "Los datos salen de OpenAlex y ORCID; repetir el mismo análisis lo continúa")
     steps = [
-        (110, "Escribes el nombre, ORCID o ID", "usuario"),
-        (200, "OpenAlex lista quiénes pueden ser", "internet"),
+        (110, "Escribes el nombre y, si lo sabes, el ORCID", "usuario"),
+        (200, "OpenAlex y ORCID listan quiénes pueden ser", "internet"),
         (290, "Eliges cuál es, y palabras clave, año y máximo", "usuario"),
         (380, "Descarga sus publicaciones y une versiones repetidas", "internet"),
-        (470, "Ollama resume cada publicación desde su resumen", "modelo"),
+        (470, "Ollama resume cada publicación y a qué se dedica", "modelo"),
         (560, "Descarga las obras citadas y cuenta primeros autores", "internet"),
         (650, "Ordena revistas y describe las 10 primeras", "internet"),
         (740, "informe.md y tabla.xlsx", "archivo"),

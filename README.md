@@ -81,23 +81,27 @@ Entrega además `prisma.svg` (diagrama de flujo), `registros.csv` (cada registro
 Aparte de las revisiones: qué publicó un investigador, a quién cita y dónde se publica en su área.
 
 ```bash
-litreview-autor "Changying Li"                                    # lista quiénes tienen ese nombre
-litreview-autor --id A5007872497 --claves pheno --desde 2021      # analiza al elegido
+litreview-autor "Changying Li"                                          # lista quiénes tienen ese nombre
+litreview-autor "Changying Li" --orcid 0000-0003-2590-4797              # el nombre es obligatorio; el ORCID, opcional
+litreview-autor "Changying Li" --id A5007872497 --claves pheno --desde 2021
 ```
+
+Con solo el nombre se busca en OpenAlex y en ORCID, y cada candidato muestra su ORCID si lo tiene. El identificador tiene que corresponder al nombre.
 
 En la ventana es la pestaña «Investigador»; con Claude, por ejemplo, "analiza las publicaciones de Changying Li sobre fenotipado".
 
 | Opción | Para qué |
 |---|---|
-| `--id ID\|ORCID` | Elige entre investigadores con el mismo nombre |
+| `--orcid ORCID` | Su ORCID, número o enlace |
+| `--id ID` | ID de OpenAlex, para elegir entre homónimos |
 | `--claves "pheno"` | Solo sus publicaciones con alguna en el título o el resumen; vale una raíz |
 | `--solo-titulo` | Busca las claves solo en el título: menos falsos positivos («pheno» también está en *phenomena*) |
 | `--desde AÑO` | Año mínimo |
 | `--max N\|todos` | Publicaciones más recientes que se analizan (100 si no se indica) |
 
-Entrega `informe.md` y `tabla.xlsx` con: sus publicaciones con una síntesis, los primeros autores que cita, el ranking de revistas y conferencias y el perfil de las 10 primeras (editorial, web, temas, índice h, acceso abierto y APC).
+Entrega `informe.md` y `tabla.xlsx` con: un resumen (a qué se dedica, cargos, formación, temas y trabajos más citados), sus publicaciones con una síntesis, los primeros autores que cita, el ranking de revistas y conferencias y el perfil de las 10 primeras (editorial, web, temas, índice h, acceso abierto y APC).
 
-Todo sale de OpenAlex; el modelo local solo resume sus publicaciones. OpenAlex puede unir a homónimos en un mismo perfil, así que revisa la lista de publicaciones.
+Los datos salen de OpenAlex y del registro público de ORCID (que añade trabajos que falten en OpenAlex); el modelo local resume cada publicación y redacta el párrafo de resumen. OpenAlex puede unir a homónimos en un mismo perfil, así que revisa la lista de publicaciones.
 
 ## Origen
 

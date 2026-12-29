@@ -50,9 +50,9 @@ Lo descartado queda en la tabla con su motivo.
 
 ## Análisis de un investigador
 
-Es un módulo aparte (`litreview-autor`, pestaña «Investigador» o la skill `analisis-investigador`). Se busca el nombre, **el usuario elige** entre los homónimos y el programa:
+Es un módulo aparte (`litreview-autor`, pestaña «Investigador» o la skill `analisis-investigador`). El nombre es obligatorio y el ORCID opcional. Se busca en OpenAlex y ORCID, **el usuario elige** entre los homónimos y el programa:
 
-1. Descarga sus publicaciones de OpenAlex, filtra por año y palabras clave y une preprint y artículo. El modelo local resume cada una.
+1. Descarga sus publicaciones de OpenAlex, añade las que solo estén en ORCID, filtra por año y palabras clave y une preprint y artículo. El modelo local resume cada una y escribe a qué se dedica.
 2. Descarga las obras que citan y cuenta sus primeros autores.
 3. Suma dónde publica y dónde se publicó lo que cita.
 4. Describe las 10 primeras revistas y conferencias con datos de OpenAlex, sin texto del modelo.

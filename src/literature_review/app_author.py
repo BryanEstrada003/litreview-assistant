@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QFormLayout,
     QHBoxLayout,
+    QHeaderView,
     QLabel,
     QLineEdit,
     QListWidget,
@@ -33,7 +34,7 @@ from literature_review.analyze import split_terms
 from literature_review.config import load_settings
 from literature_review.models import Cancelled, ReviewError
 
-SHEETS = ("Publicaciones", "Autores citados", "Revistas", "Top 10")
+SHEETS = ("Resumen", "Publicaciones", "Autores citados", "Revistas", "Top 10")
 
 
 class Task(QThread):
@@ -84,7 +85,7 @@ class AuthorPanel(QWidget):
         hint = QLabel("* Campo obligatorio")
         hint.setStyleSheet("color: gray")
         layout.addWidget(hint)
-        layout.addWidget(QLabel("Nombre, ORCID o ID de OpenAlex del investigador *"))
+        layout.addWidget(QLabel("Nombre del investigador *"))
         row = QHBoxLayout()
         self.name = QLineEdit()
         self.name.setPlaceholderText("Ej.: Changying Li")
@@ -93,6 +94,11 @@ class AuthorPanel(QWidget):
         row.addWidget(self.name, 1)
         row.addWidget(self.find)
         layout.addLayout(row)
+        layout.addWidget(QLabel("ORCID (opcional)"))
+        self.orcid = QLineEdit()
+        self.orcid.setPlaceholderText("Ej.: 0000-0003-2590-4797 o su enlace")
+        self.orcid.returnPressed.connect(self.search)
+        layout.addWidget(self.orcid)
         layout.addWidget(QLabel("¿Cuál es? * (puede haber varios con el mismo nombre)"))
         self.found = QListWidget()
         self.found.setWordWrap(True)
@@ -154,7 +160,7 @@ class AuthorPanel(QWidget):
         self.tabs.addTab(self.log, "Registro")
         layout.addWidget(self.tabs)
         note = QLabel(
-            "Datos de OpenAlex; el tipo y la síntesis los escribe el modelo local. "
+            "Datos de OpenAlex y ORCID; el resumen, el tipo y la síntesis los escribe el modelo local. "
             "Doble clic en un enlace para abrirlo."
         )
         note.setWordWrap(True)
@@ -210,10 +216,12 @@ class AuthorPanel(QWidget):
             self.name.setFocus()
             QMessageBox.information(self, "Falta información", "Escribe el nombre del investigador.")
             return
+        orcid = self.orcid.text().strip()
         self.found.clear()
-        self.status.setText("Buscando en OpenAlex…")
+        self.status.setText("Buscando en OpenAlex y ORCID…")
         self._launch(
-            lambda notify, cancel: author.find_authors(text, load_settings().keys), self.show_found
+            lambda notify, cancel: author.find_authors(text, load_settings().keys, orcid),
+            self.show_found,
         )
 
     def show_found(self, candidates: list[dict]):
@@ -221,7 +229,9 @@ class AuthorPanel(QWidget):
         for candidate in candidates:
             item = QListWidgetItem(
                 f"{candidate['name']}: {'; '.join(candidate['affiliations']) or 'sin afiliación'}\n"
-                f"{candidate['works']} trabajos. {', '.join(candidate['topics'])}"
+                + (f"{candidate['works']} trabajos. " if candidate["id"] else "Solo en ORCID. ")
+                + ", ".join(candidate["topics"])
+                + (f"\nORCID {candidate['orcid']}" if candidate["orcid"] else "")
             )
             item.setData(Qt.ItemDataRole.UserRole, candidate)
             item.setToolTip(author.describe(candidate))
@@ -287,6 +297,9 @@ class AuthorPanel(QWidget):
                     if text.startswith(("https://", "http://")):
                         item.setForeground(self.palette().link())
                     table.setItem(row, column, item)
+        about = self.sheets["Resumen"]  # a paragraph has to be read whole
+        about.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        about.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         for button in self.exports:
             button.setEnabled(True)
         self.status.setText(f"Terminado: {folder}")

@@ -1,7 +1,7 @@
 """Analysis of one researcher: publications, cited authors and where they publish.
 
-Every figure comes from OpenAlex. The local model only classifies and summarises the
-researcher's own papers, from their abstracts.
+Every figure comes from OpenAlex and the public ORCID registry. The local model only classifies
+and summarises the researcher's own papers and writes the overview from those data.
 """
 
 import argparse
@@ -14,10 +14,18 @@ from pathlib import Path
 
 from openpyxl import Workbook
 
+from literature_review import orcid as registry
 from literature_review.analyze import split_terms
 from literature_review.config import Settings, load_settings
 from literature_review.dedupe import deduplicate
-from literature_review.models import BadAnswer, Cancelled, Paper, ReviewError, fold
+from literature_review.models import (
+    BadAnswer,
+    Cancelled,
+    Paper,
+    ReviewError,
+    compact,
+    fold,
+)
 from literature_review.ollama import Ollama
 from literature_review.pipeline import Event, slug
 from literature_review.report import _append, _link, _sheet
@@ -31,6 +39,8 @@ ALL_WORKS = 10_000
 CANDIDATES = 10
 TOP = 10
 BATCH = 40
+RELEVANT = 5
+TOPICS = "Temas según OpenAlex"
 # Preprint servers and repositories are ranked, but they are not places to submit a paper
 PROFILED = ("journal", "conference", "book series")
 EMPIRICAL, REVIEW = "Estudio empírico", "Revisión de literatura"
@@ -48,6 +58,17 @@ PROMPT = (
     "una revisión de literatura y escribe en español una síntesis de 3 líneas como máximo. Si es "
     "empírico: qué se mide o resuelve y con qué método o tecnología. Si es una revisión: qué "
     "abarca y qué concluye. Usa solo lo que dice el resumen."
+)
+OVERVIEW = {
+    "type": "object",
+    "properties": {"resumen": {"type": "string"}},
+    "required": ["resumen"],
+}
+OVERVIEW_PROMPT = (
+    "Con los datos de un investigador, escribe en español un párrafo de 6 líneas como máximo que "
+    "diga a qué se dedica y en qué temas ha trabajado. Usa solo los datos dados: no añadas "
+    "cargos, logros, instituciones ni resultados que no aparezcan, y no elogies. Empieza con "
+    "«Trabaja en» y no escribas «el investigador» ni «la investigadora»: no se sabe su género."
 )
 
 
@@ -79,37 +100,85 @@ def _candidate(data: dict) -> dict:
 
 def direct_path(text: str) -> str:
     """Return the OpenAlex path when the text is an author ID or an ORCID, else nothing."""
-    orcid = re.search(r"\b\d{4}-\d{4}-\d{4}-\d{3}[\dXx]\b", text)
+    orcid = registry.identifier(text)
     if orcid:
-        return f"authors/orcid:{orcid.group(0).upper()}"
-    code = re.fullmatch(r"(?:https://openalex\.org/)?([Aa]\d+)", text.strip())
+        return f"authors/orcid:{orcid}"
+    code = re.fullmatch(r"(?:https://openalex\.org/)?([Aa]\d+)", (text or "").strip())
     return f"authors/{code.group(1).upper()}" if code else ""
 
 
-def find_authors(text: str, keys: dict) -> list[dict]:
-    """List who the text may mean. An ID or ORCID gives exactly one."""
-    text = " ".join(text.split())
-    if not text:
-        raise ReviewError("Escribe el nombre, el ORCID o el ID del investigador.")
-    path = direct_path(text)
-    if path:
-        found = [_candidate(_ask(path, None, keys))]
+def _orcid_candidate(person: dict, works: int = 0, topics: list[str] | None = None) -> dict:
+    """Describe someone who is in ORCID and has no OpenAlex profile."""
+    return {
+        "id": "", "name": person["name"], "affiliations": person["affiliations"],
+        "works": works, "citations": 0, "topics": (topics or [])[:3], "orcid": person["orcid"],
+    }
+
+
+def _profiles_of(orcids: list[str], keys: dict) -> list[dict]:
+    """Return the OpenAlex profiles that carry one of these ORCID iDs."""
+    if not orcids:
+        return []
+    params = {"filter": f"orcid:{'|'.join(orcids[:BATCH])}", "per-page": 50}
+    return [_candidate(item) for item in _ask("authors", params, keys).get("results", [])]
+
+
+def _by_identifier(name: str, value: str, keys: dict) -> list[dict]:
+    """Return who an ORCID or an OpenAlex ID belongs to, checking it goes with the name."""
+    path, orcid = direct_path(value), registry.identifier(value)
+    if not path:
+        raise ReviewError("Eso no es un ORCID (0000-0000-0000-0000) ni un ID de OpenAlex.")
+    if orcid:
+        found = [c for c in _profiles_of([orcid], keys) if c["works"]]
+        if not found:
+            data = registry.record(orcid)
+            person = {"orcid": orcid, "name": data["name"],
+                      "affiliations": data["jobs"][:2]}
+            found = [_orcid_candidate(person, len(data["works"]), data["keywords"])]
     else:
-        data = _ask("authors", {"search": text, "per-page": CANDIDATES}, keys)
+        found = [_candidate(_ask(path, None, keys))]
+    words = {w for w in re.findall(r"\w+", fold(name)) if len(w) > 1}
+    known = set(re.findall(r"\w+", fold(" ".join(c["name"] for c in found))))
+    if words and not words & known:
+        raise ReviewError(
+            f"Ese identificador es de «{found[0]['name']}», no de «{name}». Revisa cuál falla."
+        )
+    return found
+
+
+def find_authors(name: str, keys: dict, identifier: str = "") -> list[dict]:
+    """List who the name may mean, in OpenAlex and ORCID. An identifier settles it."""
+    name = " ".join((name or "").split())
+    if not name:
+        raise ReviewError("Escribe el nombre del investigador.")
+    identifier = (identifier or "").strip()
+    if identifier:
+        found = _by_identifier(name, identifier, keys)
+        found = [c for c in found if c["works"]]
+    else:
+        data = _ask("authors", {"search": name, "per-page": CANDIDATES}, keys)
         found = [_candidate(item) for item in data.get("results", [])]
-    found = [c for c in found if c["id"] and c["works"]]
+        found = [c for c in found if c["id"] and c["works"]]
+        # ORCID is searched too: it may know the person or link them to another profile
+        people = registry.search(name)[:CANDIDATES]
+        seen = {c["orcid"] for c in found}
+        missing = [p for p in people if p["orcid"] not in seen]
+        linked = _profiles_of([p["orcid"] for p in missing], keys)
+        found += [c for c in linked if c["works"] and c["id"] not in {f["id"] for f in found}]
+        seen = {c["orcid"] for c in found}
+        found += [_orcid_candidate(p) for p in people if p["orcid"] not in seen]
     if not found:
-        raise ReviewError(f"OpenAlex no tiene publicaciones de «{text}».")
+        raise ReviewError(f"Ni OpenAlex ni ORCID tienen publicaciones de «{name}».")
     return found
 
 
 def describe(candidate: dict) -> str:
     """Say in one line who a candidate is."""
     parts = [
-        candidate["id"],
+        candidate["id"] or "sin perfil en OpenAlex",
         candidate["name"],
         "; ".join(candidate["affiliations"]) or "sin afiliación registrada",
-        f"{candidate['works']} trabajos",
+        f"{candidate['works']} trabajos" if candidate["works"] else "",
         ", ".join(candidate["topics"]),
     ]
     if candidate["orcid"]:
@@ -162,6 +231,22 @@ def own_papers(
     ]
 
 
+def as_work(item: dict) -> dict:
+    """Give a work that is only in ORCID the shape of an OpenAlex one."""
+    kind = {"journal-article": "journal", "conference-paper": "conference"}.get(item["type"], "")
+    return {
+        "title": item["title"],
+        "publication_year": item["year"],
+        "doi": f"https://doi.org/{item['doi']}" if item["doi"] else None,
+        "type": "article",
+        "primary_location": {"source": {"display_name": item["venue"], "type": kind}},
+    }
+
+
+def _bare_doi(work: dict) -> str:
+    return (work.get("doi") or "").lower().removeprefix("https://doi.org/")
+
+
 def cited_authors(papers: list[dict], references: list[dict], researcher: str) -> list[dict]:
     """Count, for every first author cited, the works and the papers that cite them."""
     cited_in: dict[str, set[int]] = {}
@@ -179,7 +264,7 @@ def cited_authors(papers: list[dict], references: list[dict], researcher: str) -
         person = people.setdefault(
             identifier or name,
             {"name": name, "id": identifier, "works": 0, "papers": set(), "venues": set(),
-             "own": identifier == researcher},
+             "own": bool(researcher) and identifier == researcher},
         )
         person["works"] += 1
         person["papers"] |= cited_in.get(_short(work.get("id")), set())
@@ -243,7 +328,8 @@ class Study:
         self.cancel = cancel or threading.Event()
         self.llm = Ollama(settings.ollama_url, settings.model)
         self.options = {
-            "id": author["id"], "keywords": keywords, "since": since, "limit": limit,
+            "id": author["id"], "orcid": author["orcid"], "keywords": keywords, "since": since,
+            "limit": limit,
             "title_only": title_only,
         }
         self.folder, self.state = self._open()
@@ -263,7 +349,7 @@ class Study:
         return folder, {
             "author": self.author, "options": self.options, "model": self.settings.model,
             "finished": False, "papers": None, "references": None, "asked": 0,
-            "profiles": None,
+            "profiles": None, "record": None, "orcid_only": [], "overview": None,
         }
 
     def _save(self) -> None:
@@ -301,6 +387,67 @@ class Study:
         if works.fetched < min(max(expected, default=0), ALL_WORKS):
             raise ReviewError("OpenAlex cortó la descarga. Repite el análisis en un momento.")
         return list(works)
+
+    def _orcid_works(self, works: list[dict]) -> list[dict]:
+        """Add what the researcher lists in ORCID and their OpenAlex profile lacks."""
+        if not self.options["orcid"]:
+            return works
+        self._step("Consultando su registro de ORCID")
+        self.state["record"] = data = registry.record(self.options["orcid"])
+        since = self.options["since"]
+        dois = {_bare_doi(w) for w in works} - {""}
+        titles = {compact(w.get("title") or "") for w in works}
+        missing = [
+            w for w in data["works"]
+            if w["doi"] not in dois and compact(w["title"]) not in titles
+            and not (since and w["year"] and w["year"] < since)
+        ]
+        # OpenAlex may have the work without linking it to this profile
+        wanted = [w["doi"] for w in missing if w["doi"] and not set("|,") & set(w["doi"])]
+        for start in range(0, len(wanted), BATCH):
+            params = {"filter": f"doi:{'|'.join(wanted[start:start + BATCH])}", "per-page": 100,
+                      "select": open_indexes.OPENALEX_FIELDS}
+            works += _ask("works", params, self.settings.keys).get("results", [])
+        dois = {_bare_doi(w) for w in works} - {""}
+        titles = {compact(w.get("title") or "") for w in works}
+        alone = [w for w in missing
+                 if w["doi"] not in dois and compact(w["title"]) not in titles]
+        self.state["orcid_only"] = [compact(w["title"]) for w in alone]
+        return works + [as_work(w) for w in alone]
+
+    def _overview(self) -> None:
+        """Gather what the person does and their most relevant works."""
+        author, data = self.state["author"], self.state["record"] or {}
+        papers = self.state["papers"]
+        ranked = sorted(papers, key=lambda p: (p["cited_by"] or 0, p["year"] or 0), reverse=True)
+        facts = [
+            (label, value) for label, value in (
+                ("Cargos y afiliaciones", "; ".join(data.get("jobs") or author["affiliations"])),
+                ("Formación", "; ".join(data.get("studies") or [])),
+                ("Palabras clave que declara", ", ".join(data.get("keywords") or [])),
+                (TOPICS, ", ".join(author["topics"]) if author["id"] else ""),
+                ("Biografía que declara", data.get("biography") or ""),
+            ) if value
+        ]
+        self._step("Escribiendo el resumen del investigador")
+        # OpenAlex assigns topics automatically and they can be off, so they are only shown
+        lines = [f"{label}: {value[:2000]}" for label, value in facts if label != TOPICS]
+        lines += [
+            f"Trabajo ({p['year'] or 's. f.'}): {p['title']}. {p['summary']}".strip()
+            for p in ranked[:20]
+        ]
+        try:
+            answer = self.llm.chat(OVERVIEW_PROMPT, "\n".join(lines), OVERVIEW, max_tokens=700)
+            text = " ".join(str(answer.get("resumen", "")).split())
+        except BadAnswer:
+            text = ""
+        self.state["overview"] = {
+            "text": text, "facts": facts,
+            "relevant": [
+                {k: p[k] for k in ("title", "year", "cited_by", "link")} for p in ranked[:RELEVANT]
+            ],
+        }
+        self._save()
 
     def _summarise(self) -> None:
         papers = self.state["papers"]
@@ -348,10 +495,14 @@ class Study:
         """Do every pending stage and return the results folder."""
         state = self.state
         if state["papers"] is None:
-            works = self._works()
+            works = self._works() if self.options["id"] else []
+            works = self._orcid_works(works)
             state["papers"] = own_papers(
                 works, self.options["keywords"], self.options["limit"], self.options["title_only"]
             )
+            for paper in state["papers"]:
+                alone = compact(paper["title"]) in state["orcid_only"]
+                paper["origin"] = "solo ORCID" if alone else "OpenAlex"
             if not state["papers"]:
                 raise ReviewError(
                     "No hay publicaciones con esas palabras y desde ese año. Prueba con menos "
@@ -359,10 +510,14 @@ class Study:
                 )
             self._save()
         self._step(f"{len(state['papers'])} publicaciones del investigador")
-        if any(not p["done"] and p["abstract"] for p in state["papers"]):
+        if state["overview"] is None or any(
+            not p["done"] and p["abstract"] for p in state["papers"]
+        ):
             self._step("Comprobando Ollama")
             self.llm.check()
         self._summarise()
+        if state["overview"] is None:
+            self._overview()
         if state["references"] is None:
             self._references()
         if state["profiles"] is None:
@@ -383,20 +538,29 @@ def load_study(folder: Path) -> dict | None:
 
 
 def tables(state: dict) -> dict[str, tuple[list[str], list[int], list[list]]]:
-    """Return the four result tables: headers, column widths and rows."""
+    """Return the five result tables: headers, column widths and rows."""
     papers = state["papers"] or []
     references = state["references"] or []
     venues = rank_venues(papers, references) if state["references"] is not None else []
     people = cited_authors(papers, references, state["options"]["id"])
     yes = {True: "sí", False: "no", None: ""}
+    overview = state["overview"] or {"text": "", "facts": [], "relevant": []}
+    about = [["A qué se dedica (modelo)", overview["text"] or "Sin resumen"]]
+    about += [list(fact) for fact in overview["facts"]]
+    about += [
+        ["Trabajo relevante",
+         f"{w['title']} ({w['year'] or 's. f.'}; {w['cited_by'] or 0} citas) {w['link']}".strip()]
+        for w in overview["relevant"]
+    ]
     return {
+        "Resumen": (["Apartado", "Detalle"], [30, 120], about),
         "Publicaciones": (
             ["Año", "Título", "Revista o conferencia", "Tipo (modelo)", "Síntesis (modelo)",
-             "Citas", "Palabra clave en", "Enlace"],
-            [8, 60, 35, 22, 70, 8, 18, 40],
+             "Citas", "Palabra clave en", "Enlace", "Registrado en"],
+            [8, 60, 35, 22, 70, 8, 18, 40, 14],
             [[p["year"], p["title"], (p["venue"] or {}).get("name", ""), p["kind"],
               p["summary"] or ("" if p["abstract"] else "Sin resumen"), p["cited_by"], p["match"],
-              p["link"]]
+              p["link"], p["origin"]]
              for p in papers],
         ),
         "Autores citados": (
@@ -430,11 +594,16 @@ def limits(state: dict) -> list[str]:
     missing = state["asked"] - len(state["references"] or [])
     without = sum(1 for p in state["papers"] if not p["references"])
     bare = sum(1 for w in state["references"] or [] if not _venue(w))
+    alone = sum(1 for p in state["papers"] if p["origin"] == "solo ORCID")
     return [
-        "Todo sale de OpenAlex. Puede faltar algún trabajo, y a veces une en un perfil a "
+        f"Los datos salen de OpenAlex y ORCID. Publicaciones que están solo en ORCID: {alone}. "
+        "ORCID lo rellena cada persona y no trae resumen, citas ni referencias.",
+        "El resumen del investigador lo escribió el modelo con sus cargos, palabras clave y "
+        "trabajos analizados; los trabajos relevantes son los más citados y, a igualdad, los "
+        "más recientes.",
+        "Puede faltar algún trabajo, y a veces une en un perfil a "
         "personas con el mismo nombre o reparte a una persona en varios: revisa la lista.",
-        f"{without} publicaciones no tienen referencias registradas, así que sus citas no "
-        "cuentan.",
+        f"Publicaciones sin referencias registradas: {without}. Sus citas no cuentan.",
         f"{missing} obras citadas no se pudieron recuperar y {bare} no registran dónde se "
         "publicaron.",
         "De cada obra citada solo se cuenta el primer autor.",
@@ -456,13 +625,17 @@ def write_markdown(path: Path, state: dict) -> None:
         f"# Análisis del investigador: {_md(author['name'])}",
         "",
         f"- **Afiliación:** {_md('; '.join(author['affiliations']) or 'sin registrar')}",
-        f"- **OpenAlex:** https://openalex.org/{author['id']}",
+        *([f"- **OpenAlex:** https://openalex.org/{author['id']}"] if author["id"] else []),
         *([f"- **ORCID:** https://orcid.org/{author['orcid']}"] if author["orcid"] else []),
         f"- **Desde el año:** {options['since'] or 'sin límite'}",
         f"- **Palabras clave:** {_md(', '.join(options['keywords'])) or 'ninguna'}"
         + (" (solo en el título)" if options["title_only"] and options["keywords"] else ""),
         f"- **Publicaciones analizadas:** {len(state['papers'])}",
         f"- **Obras citadas distintas:** {len(state['references'])}",
+        "",
+        "## Resumen",
+        "",
+        *[f"- **{label}:** {_md(value)}" for label, value in data["Resumen"][2]],
         "",
         "## Límites de estas cifras",
         "",
@@ -471,7 +644,7 @@ def write_markdown(path: Path, state: dict) -> None:
         "## Publicaciones",
         "",
     ]
-    for year, title, venue, kind, summary, _, _, link in data["Publicaciones"][2]:
+    for year, title, venue, kind, summary, _, _, link, _ in data["Publicaciones"][2]:
         lines += [
             f"### {_md(title)} ({year or 's. f.'})",
             "",
@@ -502,7 +675,7 @@ def write_markdown(path: Path, state: dict) -> None:
 
 
 def write_xlsx(path: Path, state: dict) -> None:
-    """Write the four tables, one per sheet."""
+    """Write the five tables, one per sheet."""
     book = Workbook()
     book.remove(book.active)
     for title, (headers, widths, rows) in tables(state).items():
@@ -529,8 +702,9 @@ def main() -> int:
         prog="litreview-autor",
         description="Publicaciones de un investigador, a quién cita y dónde se publica.",
     )
-    parser.add_argument("nombre", nargs="?", help="nombre del investigador")
-    parser.add_argument("--id", metavar="ID|ORCID", help="el que quieres, si hay varios con ese nombre")
+    parser.add_argument("nombre", help="nombre del investigador")
+    parser.add_argument("--orcid", metavar="ORCID", help="su ORCID, si lo sabes (número o enlace)")
+    parser.add_argument("--id", metavar="ID", help="ID de OpenAlex, si hay varios con ese nombre")
     parser.add_argument("--claves", default="", metavar="A,B",
                         help="solo publicaciones con alguna en el título o el resumen; vale una raíz")
     parser.add_argument("--solo-titulo", action="store_true",
@@ -540,10 +714,10 @@ def main() -> int:
                         help=f"publicaciones más recientes que se analizan (por defecto {DEFAULT_MAX})")
     parser.add_argument("--modelo", help="modelo de Ollama")
     args = parser.parse_args()
+    if args.orcid and not registry.identifier(args.orcid):
+        parser.error("--orcid espera algo como 0000-0003-2590-4797")
     if args.id and not direct_path(args.id):
-        parser.error("--id espera un ID de OpenAlex, como A5007872497, o un ORCID")
-    if not (args.id or args.nombre):
-        parser.error("escribe el nombre entre comillas, o usa --id")
+        parser.error("--id espera un ID de OpenAlex, como A5007872497")
     settings = load_settings()
     if args.modelo:
         settings.model = args.modelo
@@ -553,9 +727,9 @@ def main() -> int:
         print(f"{count}{event.message}", flush=True)
 
     try:
-        found = find_authors(args.id or args.nombre, settings.keys)
+        found = find_authors(args.nombre, settings.keys, args.orcid or args.id or "")
         if len(found) > 1:
-            print("ELIGE: hay varios investigadores. Repite con --id y el que corresponda:")
+            print("ELIGE: hay varios investigadores. Repite con --id o --orcid y el que corresponda:")
             print("\n".join(describe(c) for c in found))
             return 0
         print(f"Investigador: {describe(found[0])}", flush=True)
